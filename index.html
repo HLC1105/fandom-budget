@@ -281,8 +281,9 @@
     }
     .ticket-stub.unpaid-stub { border-left-color: #f48fb1; background: #fffcfd; }
     .ticket-date {
-      font-size: 0.8rem; font-weight: 700; color: #4a89a8;
+      font-size: 0.82rem; font-weight: 700; color: #4a89a8;
       display: flex; justify-content: space-between; align-items: center;
+      font-variant-numeric: tabular-nums;
     }
     .ticket-show { font-size: 0.95rem; font-weight: 700; color: #4a3f55; line-height: 1.38; }
     .ticket-seat-box { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
@@ -308,7 +309,7 @@
     .status-received { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
     .status-received:hover { background: #bae6fd; }
 
-    /* 直接可選日期的原生日期輸入框樣式 */
+    /* 唯有結清日期保留可點選日曆 */
     .inline-date-input {
       padding: 4px 8px;
       font-size: 0.82rem;
@@ -334,6 +335,28 @@
     .field { display: flex; flex-direction: column; gap: 5px; }
     .field label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
 
+    .idol-select-row {
+      display: flex;
+      gap: 6px;
+    }
+    .idol-select-row select {
+      flex: 1;
+      min-width: 0;
+    }
+    .add-idol-mini-btn {
+      padding: 0 11px;
+      background: #fce7f3;
+      color: #9d174d;
+      border: 1.5px solid #fbcfe8;
+      box-shadow: none;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .add-idol-mini-btn:hover {
+      background: #fbcfe8;
+      transform: none;
+    }
+
     .friend-highlight input {
       border-color: #f48fb1;
       background: #fff8fb;
@@ -343,7 +366,8 @@
     table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.91rem; }
     th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-weight: 600; background: #fdf8fb; white-space: nowrap; }
-    td:nth-child(1), td:nth-child(3), td:nth-child(4), td:nth-child(5), td:nth-child(6) { white-space: nowrap; }
+    td:nth-child(1) { white-space: nowrap; font-variant-numeric: tabular-nums; color: #6d4c6b; font-weight: 600; }
+    td:nth-child(3), td:nth-child(4), td:nth-child(5), td:nth-child(6) { white-space: nowrap; }
     td:nth-child(2) { min-width: 210px; }
 
     .tag-chip {
@@ -483,12 +507,15 @@
         <div class="section-title"><span>➕ 新增場次</span></div>
         <div class="form-grid">
           <div class="field">
-            <label>演出日期</label>
+            <label>日期</label>
             <input type="date" id="ticket-date" value="2027-01-15" />
           </div>
           <div class="field">
             <label>藝人 / 團體</label>
-            <input type="text" id="ticket-idol" placeholder="例如：SUPER JUNIOR" />
+            <div class="idol-select-row">
+              <select id="ticket-idol" onchange="handleIdolSelectChange('ticket')"></select>
+              <button type="button" class="add-idol-mini-btn" onclick="promptAddIdol('ticket')" title="新增藝人">＋</button>
+            </div>
           </div>
           <div class="field" style="grid-column: span 2;">
             <label>演唱會名稱</label>
@@ -506,12 +533,12 @@
             <label>帳務歸屬</label>
             <select id="ticket-mode" onchange="toggleThreeMode('ticket')">
               <option value="paid">已付款</option>
-              <option value="unpaid">未付款 (別人幫我代墊)</option>
-              <option value="advance">已代墊 (我幫別人代墊)</option>
+              <option value="unpaid">未付款</option>
+              <option value="advance">已代墊</option>
             </select>
           </div>
           <div class="field" id="ticket-paidDate-wrap">
-            <label>付清日期</label>
+            <label>結清日期</label>
             <input type="date" id="ticket-paidDate" />
           </div>
           <div class="field friend-highlight" id="ticket-friend-wrap" style="display:none;">
@@ -556,13 +583,13 @@
         <select id="status-merch" onchange="render()">
           <option value="ALL">全部狀態</option>
           <option value="PAID">已付款</option>
-          <option value="UNPAID">未付款 (別人幫我代墊)</option>
-          <option value="RECEIVABLE">已代墊 (我幫別人代墊)</option>
+          <option value="UNPAID">未付款</option>
+          <option value="RECEIVABLE">已代墊</option>
         </select>
       </div>
 
       <div class="card">
-        <div class="section-title"><span>➕ 新增周邊（自動同步至 Google Sheet）</span></div>
+        <div class="section-title"><span>➕ 新增周邊</span></div>
         <div class="form-grid">
           <div class="field">
             <label>日期</label>
@@ -570,7 +597,10 @@
           </div>
           <div class="field">
             <label>藝人 / 團體</label>
-            <input type="text" id="merch-idol" placeholder="例如：SUPER JUNIOR" />
+            <div class="idol-select-row">
+              <select id="merch-idol" onchange="handleIdolSelectChange('merch')"></select>
+              <button type="button" class="add-idol-mini-btn" onclick="promptAddIdol('merch')" title="新增藝人">＋</button>
+            </div>
           </div>
           <div class="field" style="grid-column: span 2;">
             <label>品項名稱</label>
@@ -585,7 +615,7 @@
             </select>
           </div>
           <div class="field" id="merch-paidDate-wrap">
-            <label>付清日期</label>
+            <label>結清日期</label>
             <input type="date" id="merch-paidDate" />
           </div>
           <div class="field friend-highlight" id="merch-friend-wrap" style="display:none;">
@@ -638,21 +668,24 @@
         <select id="status-hotel" onchange="render()">
           <option value="ALL">全部狀態</option>
           <option value="PAID">已付款</option>
-          <option value="UNPAID">未付款 (別人幫我代墊)</option>
-          <option value="RECEIVABLE">已代墊 (我幫別人代墊)</option>
+          <option value="UNPAID">未付款</option>
+          <option value="RECEIVABLE">已代墊</option>
         </select>
       </div>
 
       <div class="card">
-        <div class="section-title"><span>➕ 新增住宿（自動同步至 Google Sheet）</span></div>
+        <div class="section-title"><span>➕ 新增住宿</span></div>
         <div class="form-grid">
           <div class="field">
-            <label>入住日期</label>
+            <label>日期</label>
             <input type="date" id="hotel-date" value="2027-01-09" />
           </div>
           <div class="field">
             <label>藝人 / 團體</label>
-            <input type="text" id="hotel-idol" placeholder="例如：SUPER JUNIOR-D&E" />
+            <div class="idol-select-row">
+              <select id="hotel-idol" onchange="handleIdolSelectChange('hotel')"></select>
+              <button type="button" class="add-idol-mini-btn" onclick="promptAddIdol('hotel')" title="新增藝人">＋</button>
+            </div>
           </div>
           <div class="field" style="grid-column: span 2;">
             <label>飯店名稱</label>
@@ -671,7 +704,7 @@
             </select>
           </div>
           <div class="field" id="hotel-paidDate-wrap">
-            <label>付清日期</label>
+            <label>結清日期</label>
             <input type="date" id="hotel-paidDate" />
           </div>
           <div class="field friend-highlight" id="hotel-friend-wrap" style="display:none;">
@@ -723,13 +756,13 @@
         <select id="status-transport" onchange="render()">
           <option value="ALL">全部狀態</option>
           <option value="PAID">已付款</option>
-          <option value="UNPAID">未付款 (別人幫我代墊)</option>
-          <option value="RECEIVABLE">已代墊 (我幫別人代墊)</option>
+          <option value="UNPAID">未付款</option>
+          <option value="RECEIVABLE">已代墊</option>
         </select>
       </div>
 
       <div class="card">
-        <div class="section-title"><span>➕ 新增交通（自動同步至 Google Sheet）</span></div>
+        <div class="section-title"><span>➕ 新增交通</span></div>
         <div class="form-grid">
           <div class="field">
             <label>日期</label>
@@ -746,7 +779,10 @@
           </div>
           <div class="field">
             <label>藝人 / 團體</label>
-            <input type="text" id="transport-idol" placeholder="例如：SUPER JUNIOR-D&E" />
+            <div class="idol-select-row">
+              <select id="transport-idol" onchange="handleIdolSelectChange('transport')"></select>
+              <button type="button" class="add-idol-mini-btn" onclick="promptAddIdol('transport')" title="新增藝人">＋</button>
+            </div>
           </div>
           <div class="field" style="grid-column: span 2;">
             <label>路線 / 說明</label>
@@ -761,7 +797,7 @@
             </select>
           </div>
           <div class="field" id="transport-paidDate-wrap">
-            <label>付清日期</label>
+            <label>結清日期</label>
             <input type="date" id="transport-paidDate" />
           </div>
           <div class="field friend-highlight" id="transport-friend-wrap" style="display:none;">
@@ -807,7 +843,7 @@
       <div class="field" style="margin-bottom:12px;">
         <label>選擇狀態</label>
         <select id="modal-mode" onchange="toggleModalFields()">
-          <option value="paid">已付款 / 已收款結清</option>
+          <option value="paid">已付款 / 已收款</option>
           <option value="unpaid">未付款（別人幫我代墊）</option>
           <option value="advance">已代墊（我幫別人代墊）</option>
         </select>
@@ -828,9 +864,11 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'kpop_fan_expenses_2027_autosync_v5';
+    const STORAGE_KEY = 'kpop_fan_expenses_2027_autosync_v7';
+    const IDOL_LIST_KEY = 'kpop_fan_custom_idols_v1';
     const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbynohk-cLKMG430Ldfsp78TTUPaMadMf0oe04jsWIpERdgHQ8_qwVFRItT729zuGh-3Rg/exec';
 
+    // 僅包含你明確新增的 2027 近期場次資料
     const defaultData = [
       {
         id: 1, date: '2027-01-08', category: 'ticket', owner: 'self', idol: 'SEVENTEEN (JxJ)',
@@ -859,6 +897,7 @@
     ];
 
     let records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData;
+    let customIdols = JSON.parse(localStorage.getItem(IDOL_LIST_KEY)) || [];
     let editingRecordId = null;
 
     const macaronPalette = ['#f48fb1', '#8ecae6', '#cdb4db', '#95d5b2', '#ffcb77', '#ffafcc', '#a2d2ff', '#bde0fe'];
@@ -870,8 +909,19 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
+    function formatCleanDate(d) {
+      if (!d) return '';
+      const str = String(d).trim();
+      const m = str.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (m) {
+        return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+      }
+      return str.slice(0, 10);
+    }
+
     document.getElementById('merch-date').value = getTodayStr();
 
+    // 只解析 [藝人] 標籤與現有欄位，不再從標題猜測其他舊藝人
     function normalizeRecord(r) {
       let title = String(r.title || '').trim();
       let idol = String(r.idol || '').trim();
@@ -880,16 +930,77 @@
         if (!idol) idol = bracketMatch[1].trim();
         title = bracketMatch[2].trim();
       }
-      if (!idol) {
-        if (/JEONGHAN|JOSHUA|SEVENTEEN/i.test(title)) idol = 'SEVENTEEN (JxJ)';
-        else if (/SUPER JUNIOR|D&E|東海|銀赫|藝聲/i.test(title)) idol = 'SUPER JUNIOR-D&E';
-        else if (/蔡依林/.test(title)) idol = '蔡依林';
-        else if (/張震嶽/.test(title)) idol = '張震嶽';
-      }
-      return { ...r, idol, title };
+      return {
+        ...r,
+        date: formatCleanDate(r.date),
+        paidDate: formatCleanDate(r.paidDate),
+        idol,
+        title
+      };
     }
 
     records = records.map(normalizeRecord);
+
+    // 動態彙整「近期明確新增的場次藝人」＋「使用者手動新增的藝人」
+    function getAvailableIdols() {
+      const set = new Set();
+      // 1. 優先放入有明確新增的近期場次（ticket）藝人
+      records
+        .filter(r => r.category === 'ticket' && r.idol)
+        .forEach(r => set.add(r.idol.trim()));
+      // 2. 放入其他已記錄項目中的藝人
+      records
+        .filter(r => r.idol)
+        .forEach(r => set.add(r.idol.trim()));
+      // 3. 放入使用者透過「新增藝人」建立的藝人
+      customIdols.forEach(name => {
+        if (name && name.trim()) set.add(name.trim());
+      });
+      return Array.from(set);
+    }
+
+    // 更新四個分頁的「藝人 / 團體」下拉選單
+    function populateIdolSelects(selectedValByCat = {}) {
+      const idols = getAvailableIdols();
+      ['ticket', 'merch', 'hotel', 'transport'].forEach(cat => {
+        const sel = document.getElementById(`${cat}-idol`);
+        if (!sel) return;
+        const prevVal = selectedValByCat[cat] !== undefined ? selectedValByCat[cat] : sel.value;
+
+        let html = `<option value="">-- 選擇藝人/團體 --</option>`;
+        idols.forEach(name => {
+          html += `<option value="${name}">${name}</option>`;
+        });
+        html += `<option value="__NEW__">➕ 新增藝人...</option>`;
+        sel.innerHTML = html;
+
+        if (prevVal && prevVal !== '__NEW__' && idols.includes(prevVal)) {
+          sel.value = prevVal;
+        }
+      });
+    }
+
+    function handleIdolSelectChange(cat) {
+      const sel = document.getElementById(`${cat}-idol`);
+      if (sel.value === '__NEW__') {
+        promptAddIdol(cat);
+      }
+    }
+
+    function promptAddIdol(cat) {
+      const name = prompt('請輸入要新增的「藝人 / 團體」名稱：');
+      const sel = document.getElementById(`${cat}-idol`);
+      if (!name || !name.trim()) {
+        if (sel && sel.value === '__NEW__') sel.value = '';
+        return;
+      }
+      const cleanName = name.trim();
+      if (!customIdols.includes(cleanName)) {
+        customIdols.push(cleanName);
+        localStorage.setItem(IDOL_LIST_KEY, JSON.stringify(customIdols));
+      }
+      populateIdolSelects({ [cat]: cleanName });
+    }
 
     function setSyncStatus(state, text) {
       const badge = document.getElementById('syncBadge');
@@ -897,7 +1008,6 @@
       badge.textContent = text;
     }
 
-    // 自動推送所有分類（場次、周邊、住宿、交通）最新明細至 Google Sheet
     async function pushToGoogleSheet() {
       setSyncStatus('syncing', '⏳ 正在同步至 Sheet...');
       try {
@@ -978,10 +1088,10 @@
       }
     }
 
-    // 新增任何分類（場次、周邊、住宿、交通）皆會立即呼叫 save() 同步到 Google Sheet
     function submitThreeModeForm(cat) {
       const date = document.getElementById(`${cat}-date`).value;
-      const idol = document.getElementById(`${cat}-idol`).value.trim();
+      const idolSelVal = document.getElementById(`${cat}-idol`).value;
+      const idol = (idolSelVal && idolSelVal !== '__NEW__') ? idolSelVal.trim() : '';
       const title = document.getElementById(`${cat}-title`).value.trim();
       const mode = document.getElementById(`${cat}-mode`).value;
       const friend = document.getElementById(`${cat}-friend`).value.trim();
@@ -1013,7 +1123,6 @@
       }));
       records.sort((a, b) => a.date.localeCompare(b.date));
 
-      // 若上方年份篩選器原本只選單一年份，自動切換為包含全部年份的檢視以免新增項目被隱藏
       const yearFilter = document.getElementById('yearFilter').value;
       if (yearFilter !== 'ALL' && yearFilter !== 'ACTIVE' && !date.startsWith(yearFilter)) {
         document.getElementById('yearFilter').value = 'ACTIVE';
@@ -1045,11 +1154,10 @@
       render();
     }
 
-    // 直接透過行內日期選擇器更新結清日期並同步到 Sheet
     function updatePaidDateDirect(id, newDate) {
       const target = records.find(r => r.id === id);
       if (!target) return;
-      target.paidDate = newDate;
+      target.paidDate = formatCleanDate(newDate);
       save();
       render();
     }
@@ -1108,7 +1216,7 @@
 
       if (mode === 'paid') {
         target.paid = true;
-        target.paidDate = dateVal;
+        target.paidDate = formatCleanDate(dateVal);
       } else if (mode === 'unpaid') {
         target.owner = 'self';
         target.paid = false;
@@ -1148,8 +1256,8 @@
         const extraTag = r.subType || (r.nights ? `${r.nights}晚` : (r.tag || '一般消費'));
         const titleWithIdol = r.idol ? `[${r.idol}] ${r.title}` : r.title;
         return [
-          r.date, catZh, ownerZh, titleWithIdol, r.zone || '', r.seat || '',
-          extraTag, statusZh, r.paidDate || '', r.friend || '',
+          formatCleanDate(r.date), catZh, ownerZh, titleWithIdol, r.zone || '', r.seat || '',
+          extraTag, statusZh, formatCleanDate(r.paidDate), r.friend || '',
           r.currency || 'TWD', r.rawAmount ?? r.twd, r.rate ?? 1, r.twd
         ].map(escapeCSV).join(',');
       });
@@ -1243,7 +1351,7 @@
           return `
             <div class="upcoming-card">
               <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:0.82rem; font-weight:700; color:#4a89a8;">📅 ${c.date}</span>
+                <span style="font-size:0.84rem; font-weight:700; color:#4a89a8; font-variant-numeric:tabular-nums;">${formatCleanDate(c.date)}</span>
                 <span class="countdown-badge">${dayLabel}</span>
               </div>
               <div style="font-weight:700; font-size:0.96rem; color:#4a3f55; line-height:1.35;">${c.title}</div>
@@ -1293,13 +1401,13 @@
             const zoneText = c.zone ? `📍 ${c.zone}` : '📍 票區未填';
             const seatText = c.seat ? `💺 ${c.seat}` : '💺 座位待補';
             const statusFooter = isPaid
-              ? `✓ 已付款${c.paidDate ? ` (${c.paidDate})` : ''}`
+              ? '✓ 已付款'
               : `⏳ 未付款 (${c.friend ? `${c.friend}代墊` : '代墊'})`;
             return `
               <div class="ticket-stub ${isPaid ? '' : 'unpaid-stub'}">
                 <div>
                   <div class="ticket-date">
-                    <span>📅 ${c.date}</span>
+                    <span>${formatCleanDate(c.date)}</span>
                     <span style="cursor:pointer; text-decoration:underline; font-weight:500;" onclick="editSeat(${c.id})">編輯座位</span>
                   </div>
                   <div class="ticket-show">${c.title}</div>
@@ -1359,19 +1467,18 @@
           ? `<small style="color:#7e57c2; font-weight:600;"> (${r.nights}晚・均 NT$${Math.round(r.twd / r.nights).toLocaleString()}/晚)</small>`
           : '';
 
-        // 結清日期：直接放原生日期選擇器，點一下就能直接從日曆選日期
         const paidDateCell = isPaid
-          ? `<input type="date" class="inline-date-input" value="${r.paidDate || ''}" onchange="updatePaidDateDirect(${r.id}, this.value)" title="直接點選日曆設定結清日期" />`
+          ? `<input type="date" class="inline-date-input" value="${formatCleanDate(r.paidDate)}" onchange="updatePaidDateDirect(${r.id}, this.value)" />`
           : `<span style="color:#ccc;">—</span>`;
 
         const rowClass = isForFriend ? 'row-forfriend' : (isPaid ? '' : 'row-unpaid');
 
         return `
           <tr class="${rowClass}">
-            <td>${r.date}</td>
+            <td>${formatCleanDate(r.date)}</td>
             <td>${r.title}${seatInline}${hotelNightInfo}${subTypeTag}${idolBadge}${ownerTag}${tagHtml} ${r.note ? `<small style="color:#98869c">(${r.note})</small>` : ''}</td>
             <td>
-              <button class="status-btn ${statusBtnClass}" onclick="openStatusModal(${r.id})" title="點擊修改付款或代墊狀態">${statusLabel}</button>
+              <button class="status-btn ${statusBtnClass}" onclick="openStatusModal(${r.id})">${statusLabel}</button>
             </td>
             <td>${paidDateCell}</td>
             <td class="num">NT$${r.twd.toLocaleString()}</td>
@@ -1398,6 +1505,8 @@
     }
 
     function render() {
+      populateIdolSelects();
+
       const year = document.getElementById('yearFilter').value;
       const labelMap = {
         ACTIVE: '✨ 累計總花費 (含2026年底)',
