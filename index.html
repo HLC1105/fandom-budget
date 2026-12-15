@@ -37,7 +37,7 @@
       min-height: 100vh;
     }
 
-    .container { max-width: 1080px; margin: 0 auto; }
+    .container { max-width: 1100px; margin: 0 auto; }
 
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
@@ -102,7 +102,7 @@
     }
     button.danger:hover { background: #ffc8d3; }
 
-    /* 付款狀態膠囊按鈕 */
+    /* 付款 / 收款狀態膠囊按鈕 */
     .status-btn {
       padding: 5px 12px;
       border-radius: 999px;
@@ -126,6 +126,20 @@
     }
     .status-unpaid:hover { background: #ffd1dd; }
 
+    .status-receivable {
+      background: #fff3cd;
+      color: #8a5a00;
+      border: 1px solid #ffe08a;
+    }
+    .status-receivable:hover { background: #ffe8a3; }
+
+    .status-received {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+    }
+    .status-received:hover { background: #bae6fd; }
+
     .paid-date-chip {
       display: inline-block;
       font-size: 0.82rem;
@@ -137,14 +151,12 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .paid-date-chip:hover {
-      background: #dcfce7;
-    }
+    .paid-date-chip:hover { background: #dcfce7; }
 
     /* 總覽統計卡片 */
     .summary-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 12px;
       margin-bottom: 20px;
     }
@@ -155,22 +167,29 @@
       border: 1.5px solid var(--border);
       box-shadow: 0 4px 14px rgba(180, 140, 165, 0.06);
     }
-    .card .label { font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
-    .card .value { font-size: 1.35rem; font-weight: 700; }
+    .card .label { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .card .value { font-size: 1.3rem; font-weight: 700; }
 
     .card.total {
       background: linear-gradient(135deg, #cdb4db 0%, #ffc8dd 100%);
       border: none;
       color: #4a354f;
     }
-    .card.total .label { color: #5f4566; font-weight: 600; }
+    .card.total .label { color: #5f4566; }
 
     .card.unpaid-card {
       background: #fff0f4;
       border-color: #ffc2d4;
     }
-    .card.unpaid-card .label { color: #c44569; font-weight: 600; }
+    .card.unpaid-card .label { color: #c44569; }
     .card.unpaid-card .value { color: #d6456b; }
+
+    .card.receivable-card {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+    .card.receivable-card .label { color: #92400e; }
+    .card.receivable-card .value { color: #b45309; }
 
     /* 佔比進度條 */
     .bar-wrap {
@@ -209,11 +228,7 @@
       flex-wrap: wrap;
       gap: 8px;
     }
-    .seat-header h2 {
-      margin: 0;
-      font-size: 1.05rem;
-      color: #2b5876;
-    }
+    .seat-header h2 { margin: 0; font-size: 1.05rem; color: #2b5876; }
     .seat-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
@@ -249,12 +264,7 @@
       color: #4a3f55;
       line-height: 1.38;
     }
-    .ticket-seat-box {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 2px;
-    }
+    .ticket-seat-box { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
     .seat-pill {
       padding: 4px 10px;
       border-radius: 8px;
@@ -284,37 +294,44 @@
     .field { display: flex; flex-direction: column; gap: 5px; }
     .field label { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
 
-    /* 消費明細列表 */
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.92rem; }
-    th, td { padding: 13px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    /* 四大分類獨立明細區塊 */
+    .cat-section {
+      background: var(--card);
+      padding: 18px;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      margin-bottom: 18px;
+      box-shadow: 0 4px 14px rgba(180, 140, 165, 0.06);
+      overflow-x: auto;
+    }
+    .cat-section.sec-ticket { border-top: 5px solid var(--c-ticket); }
+    .cat-section.sec-hotel { border-top: 5px solid var(--c-hotel); }
+    .cat-section.sec-transport { border-top: 5px solid var(--c-transport); }
+    .cat-section.sec-merch { border-top: 5px solid var(--c-merch); }
+
+    .cat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .cat-title { font-size: 1.05rem; font-weight: 700; color: #5a4a5e; }
+    .cat-subtotal { font-size: 0.92rem; font-weight: 700; color: #6d4c6b; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.91rem; }
+    th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-weight: 600; background: #fdf8fb; white-space: nowrap; }
-    th:first-child { border-top-left-radius: 10px; }
-    th:last-child { border-top-right-radius: 10px; }
 
     td:nth-child(1),
-    td:nth-child(2),
+    td:nth-child(3),
     td:nth-child(4),
     td:nth-child(5),
-    td:nth-child(6),
-    td:nth-child(7) {
+    td:nth-child(6) {
       white-space: nowrap;
     }
-    td:nth-child(3) {
-      min-width: 210px;
-    }
-
-    .badge {
-      padding: 4px 10px;
-      border-radius: 10px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      display: inline-block;
-      white-space: nowrap;
-    }
-    .bg-ticket { background: var(--c-ticket); color: var(--c-ticket-text); }
-    .bg-hotel { background: var(--c-hotel); color: var(--c-hotel-text); }
-    .bg-transport { background: var(--c-transport); color: var(--c-transport-text); }
-    .bg-merch { background: var(--c-merch); color: var(--c-merch-text); }
+    td:nth-child(2) { min-width: 210px; }
 
     .tag-preorder {
       display: inline-block;
@@ -327,9 +344,23 @@
       margin-left: 6px;
       white-space: nowrap;
     }
+    .tag-forfriend {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      font-size: 0.75rem;
+      padding: 2px 7px;
+      border-radius: 8px;
+      margin-left: 6px;
+      white-space: nowrap;
+    }
+
     .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
     tr.row-unpaid { background: #fff7fa; }
+    tr.row-forfriend { background: #f8fcff; }
     tr:hover { background: #fcf6fa; }
+    .empty-tip { color: var(--muted); font-size: 0.88rem; padding: 14px 4px 4px; }
   </style>
 </head>
 <body>
@@ -344,8 +375,9 @@
         </select>
         <select id="statusFilter" onchange="render()">
           <option value="ALL" selected>全部付款狀態</option>
-          <option value="UNPAID">只看未付 (代墊/貨到付款)</option>
-          <option value="PAID">只看已付清</option>
+          <option value="UNPAID">只看未付 (我欠朋友/貨付)</option>
+          <option value="RECEIVABLE">只看代買待收款 (朋友欠我)</option>
+          <option value="PAID">只看已結清</option>
         </select>
         <button class="secondary" onclick="exportData()">匯出備份 (JSON)</button>
         <button class="secondary" onclick="document.getElementById('importFile').click()">匯入備份</button>
@@ -354,40 +386,46 @@
     </header>
 
     <div class="rule-banner">
-      🍬 <strong>記帳與還款小提醒</strong>：點擊列表中的 <strong>「未付」膠囊</strong> 結清款項時，系統會自動記錄<strong>付清日期</strong>（可自訂修改）；若「已付清」項目的付清日需要補填，直接點擊該列的付清日期標籤即可編輯！
+      🍬 <strong>雙向對帳小提醒</strong>：
+      ① <strong>「幫朋友代買」</strong>的周邊不會計入你自己的追星總花費，而是獨立統計在黃色「代買待收款」卡片裡；
+      ② 點擊列表中的狀態膠囊可一鍵標記已付清／已收款，並自動記錄<strong>結清日期</strong>！
     </div>
 
     <!-- 統計卡片 -->
     <div class="summary-grid">
       <div class="card total">
-        <div class="label">✨ 2027 總花費 (已付+未付)</div>
+        <div class="label">✨ 我的 2027 總花費</div>
         <div class="value" id="totalAmount">NT$0</div>
       </div>
       <div class="card unpaid-card">
-        <div class="label">🍓 2027 待付款 (晴/令代墊等)</div>
+        <div class="label">🍓 待付款 (我欠朋友)</div>
         <div class="value" id="unpaidAmount">NT$0</div>
       </div>
+      <div class="card receivable-card">
+        <div class="label">💰 待收款 (幫朋友代買)</div>
+        <div class="value" id="receivableAmount">NT$0</div>
+      </div>
       <div class="card">
-        <div class="label">🩵 演唱會門票</div>
+        <div class="label">🩵 門票小計</div>
         <div class="value" id="ticketAmount">NT$0</div>
       </div>
       <div class="card">
-        <div class="label">💜 住宿花費</div>
+        <div class="label">💜 住宿小計</div>
         <div class="value" id="hotelAmount">NT$0</div>
       </div>
       <div class="card">
-        <div class="label">💚 交通／機票</div>
+        <div class="label">💚 車票小計</div>
         <div class="value" id="transportAmount">NT$0</div>
       </div>
       <div class="card">
-        <div class="label">💛 周邊／應援</div>
+        <div class="label">💛 我的周邊小計</div>
         <div class="value" id="merchAmount">NT$0</div>
       </div>
     </div>
 
     <!-- 分類比例條 -->
     <div class="bar-wrap">
-      <div style="font-size:0.92rem; font-weight:600; color:#6d4c6b;">🍰 各項支出佔比</div>
+      <div style="font-size:0.92rem; font-weight:600; color:#6d4c6b;">🍰 我的各項支出佔比（不含幫朋友代買金額）</div>
       <div class="progress-bar" id="progressBar"></div>
       <div class="legend" id="legend"></div>
     </div>
@@ -402,25 +440,32 @@
     </section>
 
     <!-- 新增紀錄 -->
-    <div class="card" style="margin-bottom: 20px;">
-      <div style="font-weight:600; margin-bottom:12px; color:#6d4c6b;">➕ 新增一筆追星花費</div>
+    <div class="card" style="margin-bottom: 22px;">
+      <div style="font-weight:600; margin-bottom:12px; color:#6d4c6b;">➕ 新增一筆追星紀錄</div>
       <div class="form-grid">
         <div class="field">
-          <label>演出 / 預計到貨日</label>
+          <label>活動 / 預計到貨日</label>
           <input type="date" id="fDate" value="2027-01-15" />
         </div>
         <div class="field">
-          <label>類別</label>
+          <label>分類明細</label>
           <select id="fCategory" onchange="toggleSeatFields()">
-            <option value="ticket">演唱會門票</option>
-            <option value="merch">周邊</option>
+            <option value="ticket">門票</option>
             <option value="hotel">住宿</option>
-            <option value="transport">交通</option>
+            <option value="transport">車票</option>
+            <option value="merch">周邊</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>帳務歸屬</label>
+          <select id="fOwner" onchange="updatePaymentLabels()">
+            <option value="self" selected>我自己 (計入我花費)</option>
+            <option value="friend">幫朋友代買 (代收款)</option>
           </select>
         </div>
         <div class="field" style="grid-column: span 2;">
           <label>項目／場次名稱</label>
-          <input type="text" id="fTitle" placeholder="例如：A-Lin 2027 演唱會 / 仁川機票" />
+          <input type="text" id="fTitle" placeholder="例如：D&E 15週年手燈 / 高鐵台北-左營 / 仁川住宿" />
         </div>
         <div class="field" id="zoneWrap">
           <label>票區 (選填)</label>
@@ -439,18 +484,18 @@
           </select>
         </div>
         <div class="field">
-          <label>付款狀態</label>
+          <label id="paidSelectLabel">付款狀態</label>
           <select id="fPaid" onchange="togglePaymentFields()">
-            <option value="true" selected>已付清</option>
-            <option value="false">未付 (朋友代墊/貨到付款)</option>
+            <option value="true" selected id="optPaidTrue">已付清</option>
+            <option value="false" id="optPaidFalse">未付 (朋友代墊/貨付)</option>
           </select>
         </div>
         <div class="field" id="paidDateWrap">
-          <label>付清日期 (選填)</label>
+          <label id="paidDateLabel">付清日期 (選填)</label>
           <input type="date" id="fPaidDate" />
         </div>
         <div class="field" id="friendWrap" style="display:none;">
-          <label>代墊對象/方式</label>
+          <label id="friendInputLabel">代墊對象/方式</label>
           <input type="text" id="fFriend" placeholder="例如：晴 / 令 / 賣貨便" />
         </div>
         <div class="field">
@@ -475,54 +520,69 @@
       </div>
     </div>
 
-    <!-- 明細表格 -->
-    <div class="card" style="overflow-x:auto;">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-weight:600; color:#6d4c6b;">📋 全部消費明細清單 <small style="color:var(--muted); font-weight:400;">（點擊狀態膠囊可一鍵結清並記錄付清日）</small></span>
-        <span style="font-size:0.85rem; color:var(--muted);" id="countLabel">共 0 筆</span>
+    <!-- === 四大獨立消費明細板塊 === -->
+    <!-- 1. 門票明細 -->
+    <div class="cat-section sec-ticket">
+      <div class="cat-header">
+        <span class="cat-title">🩵 門票消費明細</span>
+        <span class="cat-subtotal" id="sub-ticket">共 0 筆｜小計 NT$0</span>
       </div>
-      <table>
-        <thead>
-          <tr>
-            <th>活動/到貨日</th>
-            <th>類別</th>
-            <th>項目／場次說明</th>
-            <th>付款狀態</th>
-            <th>付清日期</th>
-            <th class="num">台幣金額</th>
-            <th class="num">操作</th>
-          </tr>
-        </thead>
-        <tbody id="recordList"></tbody>
-      </table>
+      <div id="table-ticket"></div>
+    </div>
+
+    <!-- 2. 住宿明細 -->
+    <div class="cat-section sec-hotel">
+      <div class="cat-header">
+        <span class="cat-title">💜 住宿消費明細</span>
+        <span class="cat-subtotal" id="sub-hotel">共 0 筆｜小計 NT$0</span>
+      </div>
+      <div id="table-hotel"></div>
+    </div>
+
+    <!-- 3. 車票明細 -->
+    <div class="cat-section sec-transport">
+      <div class="cat-header">
+        <span class="cat-title">💚 車票／交通消費明細</span>
+        <span class="cat-subtotal" id="sub-transport">共 0 筆｜小計 NT$0</span>
+      </div>
+      <div id="table-transport"></div>
+    </div>
+
+    <!-- 4. 周邊明細 -->
+    <div class="cat-section sec-merch">
+      <div class="cat-header">
+        <span class="cat-title">💛 周邊消費明細（含幫朋友代買紀錄）</span>
+        <span class="cat-subtotal" id="sub-merch">共 0 筆｜我的小計 NT$0</span>
+      </div>
+      <div id="table-merch"></div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'kpop_fan_expenses_2027_paiddate_v1';
+    const STORAGE_KEY = 'kpop_fan_expenses_2027_split_v1';
 
-    // 內建 2027 年 4 場演唱會（已更新蔡依林為晴代墊、張震嶽為令代墊）
+    // 內建 2027 年 4 場演唱會（含晴、令代墊設定）
     const defaultData = [
       {
-        id: 1, date: '2027-01-08', category: 'ticket',
+        id: 1, date: '2027-01-08', category: 'ticket', owner: 'self',
         title: 'JEONGHAN X JOSHUA JOURNEY INTO [DREAMING] - TAIPEI',
         zone: '黃3D', seat: '26排 18號',
         tag: '', twd: 800, note: '', paid: true, paidDate: '2026-12-02', friend: ''
       },
       {
-        id: 2, date: '2027-01-10', category: 'ticket',
+        id: 2, date: '2027-01-10', category: 'ticket', owner: 'self',
         title: '2027 SUPER JUNIOR-D&E LIVE TOUR D&ESTIVAL: The 15/15 仁川場',
         zone: '204區', seat: 'E排 12號',
         tag: '', twd: 4272, note: '178,000 KRW', paid: true, paidDate: '', friend: ''
       },
       {
-        id: 3, date: '2027-01-30', category: 'ticket',
+        id: 3, date: '2027-01-30', category: 'ticket', owner: 'self',
         title: '蔡依林 PLEASURE 世界巡迴演唱會 TAIPEI 2027',
         zone: '506區', seat: '15排 11號',
         tag: '', twd: 990, note: '', paid: false, paidDate: '', friend: '晴'
       },
       {
-        id: 4, date: '2027-04-18', category: 'ticket',
+        id: 4, date: '2027-04-18', category: 'ticket', owner: 'self',
         title: '張震嶽 2027 演唱會',
         zone: '黃3C', seat: '10排',
         tag: '', twd: 1800, note: '', paid: false, paidDate: '', friend: '令'
@@ -531,21 +591,18 @@
 
     let records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData;
 
-    const categoryMeta = {
-      ticket: { name: '演唱會', cls: 'bg-ticket', color: '#8ecae6' },
-      hotel: { name: '住宿', cls: 'bg-hotel', color: '#cdb4db' },
-      transport: { name: '交通', cls: 'bg-transport', color: '#95d5b2' },
-      merch: { name: '周邊', cls: 'bg-merch', color: '#ffcb77' }
+    const categoryColors = {
+      ticket: { name: '門票', color: '#8ecae6' },
+      hotel: { name: '住宿', color: '#cdb4db' },
+      transport: { name: '車票', color: '#95d5b2' },
+      merch: { name: '周邊', color: '#ffcb77' }
     };
 
     const defaultRates = { TWD: 1, KRW: 0.024, JPY: 0.215 };
 
     function getTodayStr() {
       const d = new Date();
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const dd = String(d.getDate()).padStart(2, '0');
-      return `${yyyy}-${mm}-${dd}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
     function toggleSeatFields() {
@@ -554,9 +611,37 @@
       document.getElementById('seatWrap').style.display = isTicket ? 'flex' : 'none';
     }
 
+    function updatePaymentLabels() {
+      const owner = document.getElementById('fOwner').value;
+      const optTrue = document.getElementById('optPaidTrue');
+      const optFalse = document.getElementById('optPaidFalse');
+      const friendLabel = document.getElementById('friendInputLabel');
+      const friendInput = document.getElementById('fFriend');
+      const paidDateLabel = document.getElementById('paidDateLabel');
+
+      if (owner === 'friend') {
+        optTrue.textContent = '已收款 (朋友已給錢)';
+        optFalse.textContent = '待收款 (朋友還沒給錢)';
+        friendLabel.textContent = '代買朋友名字';
+        friendInput.placeholder = '例如：晴 / 小美';
+        paidDateLabel.textContent = '收款結清日 (選填)';
+        document.getElementById('fPaid').value = 'false';
+      } else {
+        optTrue.textContent = '已付清';
+        optFalse.textContent = '未付 (朋友代墊/貨付)';
+        friendLabel.textContent = '代墊對象/方式';
+        friendInput.placeholder = '例如：晴 / 令 / 賣貨便';
+        paidDateLabel.textContent = '付清日期 (選填)';
+        document.getElementById('fPaid').value = 'true';
+      }
+      togglePaymentFields();
+    }
+
     function togglePaymentFields() {
+      const owner = document.getElementById('fOwner').value;
       const isPaid = document.getElementById('fPaid').value === 'true';
-      document.getElementById('friendWrap').style.display = isPaid ? 'none' : 'flex';
+      // 幫朋友代買時，無論已收款或待收款都顯示朋友名字欄位方便辨識
+      document.getElementById('friendWrap').style.display = (owner === 'friend' || !isPaid) ? 'flex' : 'none';
       document.getElementById('paidDateWrap').style.display = isPaid ? 'flex' : 'none';
     }
 
@@ -578,13 +663,14 @@
     function addRecord() {
       const date = document.getElementById('fDate').value;
       const category = document.getElementById('fCategory').value;
+      const owner = document.getElementById('fOwner').value;
       const title = document.getElementById('fTitle').value.trim();
       const zone = category === 'ticket' ? document.getElementById('fZone').value.trim() : '';
       const seat = category === 'ticket' ? document.getElementById('fSeat').value.trim() : '';
       const tag = document.getElementById('fTag').value;
       const paid = document.getElementById('fPaid').value === 'true';
       const paidDate = paid ? document.getElementById('fPaidDate').value : '';
-      const friend = paid ? '' : document.getElementById('fFriend').value.trim();
+      const friend = document.getElementById('fFriend').value.trim();
       const currency = document.getElementById('fCurrency').value;
       const rawAmount = parseFloat(document.getElementById('fAmount').value);
       const rate = currency === 'TWD' ? 1 : parseFloat(document.getElementById('fRate').value);
@@ -597,9 +683,10 @@
       const twd = Math.round(rawAmount * rate);
       const note = currency === 'TWD' ? '' : `${rawAmount.toLocaleString()} ${currency}`;
 
-      records.push({ id: Date.now(), date, category, title, zone, seat, tag, twd, note, paid, paidDate, friend });
+      records.push({ id: Date.now(), date, category, owner, title, zone, seat, tag, twd, note, paid, paidDate, friend });
       records.sort((a, b) => a.date.localeCompare(b.date));
       save();
+
       document.getElementById('fTitle').value = '';
       document.getElementById('fZone').value = '';
       document.getElementById('fSeat').value = '';
@@ -625,7 +712,8 @@
     function editPaidDate(id) {
       const target = records.find(r => r.id === id);
       if (!target) return;
-      const input = prompt('請輸入或修改「付清日期」（格式 YYYY-MM-DD）：', target.paidDate || getTodayStr());
+      const label = target.owner === 'friend' ? '收款結清日期' : '付清日期';
+      const input = prompt(`請輸入或修改「${label}」（格式 YYYY-MM-DD）：`, target.paidDate || getTodayStr());
       if (input === null) return;
       target.paidDate = input.trim();
       save();
@@ -635,14 +723,20 @@
     function togglePaidStatus(id) {
       const target = records.find(r => r.id === id);
       if (!target) return;
+      const isForFriend = target.owner === 'friend';
+
       if (target.paid) {
-        const who = prompt('改為未付狀態，請輸入代墊朋友或付款方式（例如：晴 / 令 / 賣貨便）：', target.friend || '');
+        const msg = isForFriend
+          ? '改為「待收款」，請確認代買朋友名字：'
+          : '改為「未付狀態」，請輸入代墊朋友或付款方式（例如：晴 / 令 / 賣貨便）：';
+        const who = prompt(msg, target.friend || '');
         if (who === null) return;
         target.paid = false;
         target.friend = who.trim();
         target.paidDate = '';
       } else {
-        const pDate = prompt(`確定要將「${target.title}」標記為已付清嗎？\n請確認付清日期（格式 YYYY-MM-DD）：`, getTodayStr());
+        const actionWord = isForFriend ? '已收到朋友款項' : '已付清';
+        const pDate = prompt(`確定要將「${target.title}」標記為【${actionWord}】嗎？\n請確認日期（格式 YYYY-MM-DD）：`, getTodayStr());
         if (pDate === null) return;
         target.paid = true;
         target.paidDate = pDate.trim();
@@ -658,6 +752,99 @@
       render();
     }
 
+    function renderCategoryTable(catKey, list, statusFilter) {
+      const container = document.getElementById(`table-${catKey}`);
+      const subEl = document.getElementById(`sub-${catKey}`);
+
+      // 計算該類別自己的花費小計（排除幫朋友代買）
+      const selfSum = list.filter(r => r.owner !== 'friend').reduce((acc, r) => acc + r.twd, 0);
+      const friendSum = list.filter(r => r.owner === 'friend').reduce((acc, r) => acc + r.twd, 0);
+
+      // 依狀態篩選器過濾顯示列
+      const filtered = list.filter(r => {
+        const isForFriend = r.owner === 'friend';
+        if (statusFilter === 'UNPAID') return !isForFriend && r.paid === false;
+        if (statusFilter === 'RECEIVABLE') return isForFriend && r.paid === false;
+        if (statusFilter === 'PAID') return r.paid !== false;
+        return true;
+      });
+
+      let subText = `共 ${filtered.length} 筆｜我的小計 NT$${selfSum.toLocaleString()}`;
+      if (friendSum > 0) {
+        subText += `（另有代買 NT$${friendSum.toLocaleString()}）`;
+      }
+      subEl.textContent = subText;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-tip">目前此分類沒有符合條件的紀錄 ✨</div>`;
+        return;
+      }
+
+      const rowsHtml = filtered.map(r => {
+        const isForFriend = r.owner === 'friend';
+        const isPaid = r.paid !== false;
+
+        let statusBtnClass = '';
+        let statusLabel = '';
+        if (isForFriend) {
+          statusBtnClass = isPaid ? 'status-received' : 'status-receivable';
+          statusLabel = isPaid
+            ? `✓ 已收款${r.friend ? ` (${r.friend})` : ''}`
+            : `💰 待收款${r.friend ? ` (${r.friend})` : ''}`;
+        } else {
+          statusBtnClass = isPaid ? 'status-paid' : 'status-unpaid';
+          statusLabel = isPaid
+            ? '✓ 已付清'
+            : `⏳ 未付 (${r.friend ? `${r.friend}代墊` : '代墊'})`;
+        }
+
+        const ownerTag = isForFriend
+          ? `<span class="tag-forfriend">幫${r.friend || '朋友'}代買</span>`
+          : '';
+        const tagHtml = r.tag ? `<span class="tag-preorder">${r.tag}</span>` : '';
+        const seatInline = (r.zone || r.seat)
+          ? `<small style="color:#4a89a8; font-weight:600;"> [${[r.zone, r.seat].filter(Boolean).join(' ')}]</small>`
+          : '';
+
+        const paidDateCell = isPaid
+          ? `<span class="paid-date-chip" onclick="editPaidDate(${r.id})" title="點擊修改結清日期">${r.paidDate ? `🗓️ ${r.paidDate}` : '＋ 補填日期'}</span>`
+          : `<span style="color:#ccc;">—</span>`;
+
+        const rowClass = isForFriend ? 'row-forfriend' : (isPaid ? '' : 'row-unpaid');
+
+        return `
+          <tr class="${rowClass}">
+            <td>${r.date}</td>
+            <td>${r.title}${seatInline}${ownerTag}${tagHtml} ${r.note ? `<small style="color:#98869c">(${r.note})</small>` : ''}</td>
+            <td>
+              <button class="status-btn ${statusBtnClass}" onclick="togglePaidStatus(${r.id})" title="點擊切換狀態">
+                ${statusLabel}
+              </button>
+            </td>
+            <td>${paidDateCell}</td>
+            <td class="num">NT$${r.twd.toLocaleString()}</td>
+            <td class="num"><button class="danger" onclick="deleteRecord(${r.id})">刪除</button></td>
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>活動/到貨日</th>
+              <th>項目說明</th>
+              <th>付款 / 收款狀態</th>
+              <th>結清日期</th>
+              <th class="num">台幣金額</th>
+              <th class="num">操作</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+    }
+
     function render() {
       const year = document.getElementById('yearFilter').value;
       const statusFilter = document.getElementById('statusFilter').value;
@@ -665,16 +852,22 @@
       const yearFiltered = year === 'ALL' ? records : records.filter(r => r.date.startsWith(year));
 
       const sums = { ticket: 0, hotel: 0, transport: 0, merch: 0 };
-      let unpaidTotal = 0;
+      let unpaidTotal = 0;      // 我還沒付給朋友的
+      let receivableTotal = 0;  // 幫朋友代買還沒收到的
 
       yearFiltered.forEach(r => {
-        sums[r.category] = (sums[r.category] || 0) + r.twd;
-        if (r.paid === false) unpaidTotal += r.twd;
+        if (r.owner === 'friend') {
+          if (r.paid === false) receivableTotal += r.twd;
+        } else {
+          sums[r.category] = (sums[r.category] || 0) + r.twd;
+          if (r.paid === false) unpaidTotal += r.twd;
+        }
       });
       const total = sums.ticket + sums.hotel + sums.transport + sums.merch;
 
       document.getElementById('totalAmount').textContent = `NT$${total.toLocaleString()}`;
       document.getElementById('unpaidAmount').textContent = `NT$${unpaidTotal.toLocaleString()}`;
+      document.getElementById('receivableAmount').textContent = `NT$${receivableTotal.toLocaleString()}`;
       document.getElementById('ticketAmount').textContent = `NT$${sums.ticket.toLocaleString()}`;
       document.getElementById('hotelAmount').textContent = `NT$${sums.hotel.toLocaleString()}`;
       document.getElementById('transportAmount').textContent = `NT$${sums.transport.toLocaleString()}`;
@@ -685,21 +878,21 @@
       const legend = document.getElementById('legend');
       bar.innerHTML = '';
       legend.innerHTML = '';
-      Object.keys(categoryMeta).forEach(key => {
+      Object.keys(categoryColors).forEach(key => {
         const pct = total > 0 ? ((sums[key] / total) * 100).toFixed(1) : 0;
         if (pct > 0) {
-          bar.innerHTML += `<div style="width:${pct}%; background:${categoryMeta[key].color};" title="${categoryMeta[key].name}: ${pct}%"></div>`;
+          bar.innerHTML += `<div style="width:${pct}%; background:${categoryColors[key].color};" title="${categoryColors[key].name}: ${pct}%"></div>`;
         }
-        legend.innerHTML += `<span><i class="dot" style="background:${categoryMeta[key].color}"></i>${categoryMeta[key].name} ${pct}%</span>`;
+        legend.innerHTML += `<span><i class="dot" style="background:${categoryColors[key].color}"></i>${categoryColors[key].name} ${pct}%</span>`;
       });
 
       // === 獨立板塊：演唱會區域與座位牆 ===
-      const concerts = yearFiltered.filter(r => r.category === 'ticket');
+      const concerts = yearFiltered.filter(r => r.category === 'ticket' && r.owner !== 'friend');
       document.getElementById('concertCount').textContent = `共 ${concerts.length} 場`;
       const seatGrid = document.getElementById('seatGrid');
 
       if (concerts.length === 0) {
-        seatGrid.innerHTML = `<div style="color:#98869c; font-size:0.9rem;">此年份尚無演唱會紀錄，新增「演唱會門票」後會自動出現在這裡！</div>`;
+        seatGrid.innerHTML = `<div style="color:#98869c; font-size:0.9rem;">此年份尚無門票紀錄，新增「門票」後會自動出現在這裡！</div>`;
       } else {
         seatGrid.innerHTML = concerts.map(c => {
           const isPaid = c.paid !== false;
@@ -730,41 +923,11 @@
         }).join('');
       }
 
-      // === 下方全部明細清單 ===
-      const displayList = yearFiltered.filter(r => {
-        if (statusFilter === 'UNPAID') return r.paid === false;
-        if (statusFilter === 'PAID') return r.paid !== false;
-        return true;
+      // === 分別渲染四大獨立明細表 ===
+      ['ticket', 'hotel', 'transport', 'merch'].forEach(cat => {
+        const catItems = yearFiltered.filter(r => r.category === cat);
+        renderCategoryTable(cat, catItems, statusFilter);
       });
-      document.getElementById('countLabel').textContent = `顯示 ${displayList.length} 筆`;
-
-      const tbody = document.getElementById('recordList');
-      tbody.innerHTML = displayList.map(r => {
-        const isPaid = r.paid !== false;
-        const statusLabel = isPaid
-          ? '✓ 已付清'
-          : `⏳ 未付 (${r.friend ? `${r.friend}代墊` : '代墊'})`;
-        const tagHtml = r.tag ? `<span class="tag-preorder">${r.tag}</span>` : '';
-        const seatInline = (r.zone || r.seat) ? `<small style="color:#4a89a8; font-weight:600;"> [${[r.zone, r.seat].filter(Boolean).join(' ')}]</small>` : '';
-        const paidDateCell = isPaid
-          ? `<span class="paid-date-chip" onclick="editPaidDate(${r.id})" title="點擊修改付清日期">${r.paidDate ? `🗓️ ${r.paidDate}` : '＋ 補填日期'}</span>`
-          : `<span style="color:#ccc;">—</span>`;
-
-        return `
-        <tr class="${isPaid ? '' : 'row-unpaid'}">
-          <td>${r.date}</td>
-          <td><span class="badge ${categoryMeta[r.category].cls}">${categoryMeta[r.category].name}</span></td>
-          <td>${r.title}${seatInline}${tagHtml} ${r.note ? `<small style="color:#98869c">(${r.note})</small>` : ''}</td>
-          <td>
-            <button class="status-btn ${isPaid ? 'status-paid' : 'status-unpaid'}" onclick="togglePaidStatus(${r.id})" title="點擊切換付款狀態">
-              ${statusLabel}
-            </button>
-          </td>
-          <td>${paidDateCell}</td>
-          <td class="num">NT$${r.twd.toLocaleString()}</td>
-          <td class="num"><button class="danger" onclick="deleteRecord(${r.id})">刪除</button></td>
-        </tr>
-      `}).join('');
     }
 
     function exportData() {
