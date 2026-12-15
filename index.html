@@ -58,7 +58,7 @@
     .sync-badge.syncing { background: #fef3c7; color: #92400e; border-color: #fde68a; }
     .sync-badge.err { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
 
-    select, input, button, textarea {
+    select, input, button {
       padding: 9px 13px;
       border: 1.5px solid var(--border);
       border-radius: 12px;
@@ -68,7 +68,7 @@
       outline: none;
       transition: all 0.2s ease;
     }
-    select:focus, input:focus, textarea:focus {
+    select:focus, input:focus {
       border-color: #f48fb1;
       box-shadow: 0 0 0 3px rgba(244, 143, 177, 0.18);
     }
@@ -410,15 +410,15 @@
         </div>
       </div>
 
+      <!-- 錢花在誰身上（已移除括號內文字） -->
       <div class="card">
         <div class="section-title">
-          <span>💖 錢都花在誰的身上（本命支出圓餅圖 ＆ 累積金額）</span>
-          <span style="font-size:0.82rem; color:var(--muted); font-weight:500;">依「藝人/團體」標籤自動統計個人支出</span>
+          <span>💖 錢花在誰身上</span>
         </div>
         <div class="idol-layout">
           <div class="pie-wrapper" id="idolPieChart">
             <div class="pie-hole">
-              <span style="font-size:0.75rem; color:var(--muted);">已歸類總額</span>
+              <span style="font-size:0.75rem; color:var(--muted);">累積總額</span>
               <strong style="font-size:0.98rem; color:#6d4c6b;" id="idolPieTotal">NT$0</strong>
             </div>
           </div>
@@ -428,7 +428,7 @@
 
       <div class="card">
         <div class="section-title">
-          <span>📅 最近的場次（即將到來的演出倒數）</span>
+          <span>📅 最近的場次</span>
           <button class="secondary" style="padding:5px 11px; font-size:0.82rem;" onclick="switchTab('ticket')">查看全部場次 →</button>
         </div>
         <div class="upcoming-grid" id="upcomingConcertsGrid"></div>
@@ -438,11 +438,11 @@
     <!-- 2. 場次 -->
     <section id="panel-ticket" class="tab-panel">
       <div class="search-bar">
-        <input type="text" id="search-ticket" placeholder="🔍 搜尋場次名稱、藝人、票區 (如 204、黃3D) 或代墊人..." oninput="render()" />
+        <input type="text" id="search-ticket" placeholder="🔍 搜尋場次、藝人、票區或代墊人..." oninput="render()" />
         <select id="status-ticket" onchange="render()">
-          <option value="ALL">全部付款狀態</option>
+          <option value="ALL">全部狀態</option>
           <option value="PAID">已付款</option>
-          <option value="UNPAID">代付款 (未付)</option>
+          <option value="UNPAID">代付款</option>
         </select>
       </div>
 
@@ -455,7 +455,7 @@
       </div>
 
       <div class="card">
-        <div class="section-title"><span>➕ 新增一場演唱會門票</span></div>
+        <div class="section-title"><span>➕ 新增場次</span></div>
         <div class="form-grid">
           <div class="field">
             <label>演出日期</label>
@@ -463,15 +463,15 @@
           </div>
           <div class="field">
             <label>藝人 / 團體</label>
-            <input type="text" id="ticket-idol" placeholder="例如：SUPER JUNIOR / A-Lin" />
+            <input type="text" id="ticket-idol" placeholder="例如：SUPER JUNIOR" />
           </div>
           <div class="field" style="grid-column: span 2;">
-            <label>演唱會節目名稱</label>
-            <input type="text" id="ticket-title" placeholder="例如：A-Lin 2027 巡迴演唱會 台北場" />
+            <label>演唱會名稱</label>
+            <input type="text" id="ticket-title" placeholder="例如：A-Lin 2027 演唱會" />
           </div>
           <div class="field">
             <label>票區</label>
-            <input type="text" id="ticket-zone" placeholder="例如：黃3D / 204區" />
+            <input type="text" id="ticket-zone" placeholder="例如：黃3D" />
           </div>
           <div class="field">
             <label>座位號碼</label>
@@ -479,13 +479,13 @@
           </div>
           <div class="field">
             <label>付款狀態</label>
-            <select id="ticket-paid" onchange="toggleInlineForm('ticket')">
+            <select id="ticket-paid" onchange="toggleTicketPaid()">
               <option value="true">已付款</option>
-              <option value="false">代付款 (朋友代墊)</option>
+              <option value="false">代付款</option>
             </select>
           </div>
           <div class="field" id="ticket-paidDate-wrap">
-            <label>付清日期 (選填)</label>
+            <label>付清日期</label>
             <input type="date" id="ticket-paidDate" />
           </div>
           <div class="field" id="ticket-friend-wrap" style="display:none;">
@@ -501,7 +501,7 @@
             </select>
           </div>
           <div class="field">
-            <label>原幣金額</label>
+            <label>金額</label>
             <input type="number" id="ticket-amount" placeholder="0" />
           </div>
           <div class="field" id="ticket-rate-wrap" style="display:none;">
@@ -509,76 +509,70 @@
             <input type="number" id="ticket-rate" step="0.0001" value="0.024" />
           </div>
           <div class="field">
-            <button onclick="submitCategoryForm('ticket')">加入場次</button>
+            <button onclick="submitTicketForm()">加入場次</button>
           </div>
         </div>
       </div>
 
       <div class="card table-wrap">
         <div class="section-title">
-          <span>📋 場次門票明細</span>
+          <span>📋 場次明細</span>
           <span style="font-size:0.9rem;" id="sub-ticket">共 0 筆｜小計 NT$0</span>
         </div>
         <div id="table-ticket"></div>
       </div>
     </section>
 
-    <!-- 3. 周邊 -->
+    <!-- 3. 周邊（精簡帳務歸屬：已付款 / 未付款 / 已代墊） -->
     <section id="panel-merch" class="tab-panel">
       <div class="search-bar">
-        <input type="text" id="search-merch" placeholder="🔍 搜尋周邊品項、藝人、代買朋友名字 (如 晴) 或 2026預購..." oninput="render()" />
+        <input type="text" id="search-merch" placeholder="🔍 搜尋周邊、藝人或朋友名字..." oninput="render()" />
         <select id="status-merch" onchange="render()">
-          <option value="ALL">全部狀態 (含代買)</option>
-          <option value="UNPAID">只看代付款 (我未付)</option>
-          <option value="RECEIVABLE">只看代收款 (朋友未給錢)</option>
-          <option value="PAID">只看已結清</option>
+          <option value="ALL">全部狀態</option>
+          <option value="PAID">已付款</option>
+          <option value="UNPAID">未付款</option>
+          <option value="RECEIVABLE">已代墊 (代收款)</option>
         </select>
       </div>
 
       <div class="card">
-        <div class="section-title"><span>➕ 新增周邊紀錄（支援 2026 年底與幫朋友代買）</span></div>
+        <div class="section-title"><span>➕ 新增周邊</span></div>
         <div class="form-grid">
           <div class="field">
-            <label>下單 / 到貨日期</label>
+            <label>日期</label>
             <input type="date" id="merch-date" />
           </div>
           <div class="field">
             <label>藝人 / 團體</label>
-            <input type="text" id="merch-idol" placeholder="例如：SUPER JUNIOR / SEVENTEEN" />
+            <input type="text" id="merch-idol" placeholder="例如：SUPER JUNIOR" />
+          </div>
+          <div class="field" style="grid-column: span 2;">
+            <label>品項名稱</label>
+            <input type="text" id="merch-title" placeholder="例如：15週年手燈" />
           </div>
           <div class="field">
             <label>帳務歸屬</label>
-            <select id="merch-owner" onchange="toggleMerchOwner()">
-              <option value="self" selected>我自己 (計入我花費)</option>
-              <option value="friend">幫朋友代買/代墊 (代收款)</option>
-            </select>
-          </div>
-          <div class="field" style="grid-column: span 2;">
-            <label>周邊品項名稱</label>
-            <input type="text" id="merch-title" placeholder="例如：15週年手燈套組 / 聖誕場小卡包" />
-          </div>
-          <div class="field">
-            <label>訂單性質</label>
-            <select id="merch-tag">
-              <option value="">一般購買</option>
-              <option value="2026預購轉入">2026預購 (2027到貨)</option>
-              <option value="二補運費">到貨二補運費</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>付款 / 收款狀態</label>
-            <select id="merch-paid" onchange="toggleInlineForm('merch')">
-              <option value="true" id="merch-opt-true">已付款</option>
-              <option value="false" id="merch-opt-false">代付款 (未付/貨付)</option>
+            <select id="merch-mode" onchange="toggleThreeMode('merch')">
+              <option value="paid">已付款</option>
+              <option value="unpaid">未付款</option>
+              <option value="advance">已代墊</option>
             </select>
           </div>
           <div class="field" id="merch-paidDate-wrap">
-            <label>結清日期 (選填)</label>
+            <label>付清日期</label>
             <input type="date" id="merch-paidDate" />
           </div>
           <div class="field" id="merch-friend-wrap" style="display:none;">
-            <label id="merch-friend-label">代墊 / 代買朋友</label>
-            <input type="text" id="merch-friend" placeholder="例如：晴 / 小美" />
+            <label id="merch-friend-label">對象</label>
+            <input type="text" id="merch-friend" placeholder="例如：晴" />
+          </div>
+          <div class="field">
+            <label>備註標籤</label>
+            <select id="merch-tag">
+              <option value="">一般</option>
+              <option value="2026預購">2026預購</option>
+              <option value="二補運費">二補運費</option>
+            </select>
           </div>
           <div class="field">
             <label>幣別</label>
@@ -589,7 +583,7 @@
             </select>
           </div>
           <div class="field">
-            <label>原幣金額</label>
+            <label>金額</label>
             <input type="number" id="merch-amount" placeholder="0" />
           </div>
           <div class="field" id="merch-rate-wrap" style="display:none;">
@@ -597,72 +591,66 @@
             <input type="number" id="merch-rate" step="0.0001" value="0.024" />
           </div>
           <div class="field">
-            <button onclick="submitCategoryForm('merch')">加入周邊</button>
+            <button onclick="submitThreeModeForm('merch')">加入周邊</button>
           </div>
         </div>
       </div>
 
       <div class="card table-wrap">
         <div class="section-title">
-          <span>💛 周邊消費明細</span>
-          <span style="font-size:0.9rem;" id="sub-merch">共 0 筆｜我的小計 NT$0</span>
+          <span>💛 周邊明細</span>
+          <span style="font-size:0.9rem;" id="sub-merch">共 0 筆｜小計 NT$0</span>
         </div>
         <div id="table-merch"></div>
       </div>
     </section>
 
-    <!-- 4. 住宿 -->
+    <!-- 4. 住宿（與周邊相同簡潔三選一：已付款 / 未付款 / 已代墊） -->
     <section id="panel-hotel" class="tab-panel">
       <div class="search-bar">
-        <input type="text" id="search-hotel" placeholder="🔍 搜尋飯店名稱、城市 (如 仁川、高雄) 或分攤朋友..." oninput="render()" />
+        <input type="text" id="search-hotel" placeholder="🔍 搜尋飯店、城市、藝人或對象..." oninput="render()" />
         <select id="status-hotel" onchange="render()">
           <option value="ALL">全部狀態</option>
           <option value="PAID">已付款</option>
-          <option value="UNPAID">代付款 (友人先訂未付)</option>
-          <option value="RECEIVABLE">代收款 (幫友人先墊房費)</option>
+          <option value="UNPAID">未付款</option>
+          <option value="RECEIVABLE">已代墊 (代收款)</option>
         </select>
       </div>
 
       <div class="card">
-        <div class="section-title"><span>➕ 新增住宿訂房紀錄</span></div>
+        <div class="section-title"><span>➕ 新增住宿</span></div>
         <div class="form-grid">
           <div class="field">
             <label>入住日期</label>
             <input type="date" id="hotel-date" value="2027-01-09" />
           </div>
           <div class="field">
-            <label>對應場次 / 藝人 (選填)</label>
+            <label>藝人 / 團體</label>
             <input type="text" id="hotel-idol" placeholder="例如：SUPER JUNIOR-D&E" />
+          </div>
+          <div class="field" style="grid-column: span 2;">
+            <label>飯店名稱</label>
+            <input type="text" id="hotel-title" placeholder="例如：仁川雲西站飯店" />
+          </div>
+          <div class="field">
+            <label>晚數</label>
+            <input type="number" id="hotel-nights" min="1" value="1" />
           </div>
           <div class="field">
             <label>帳務歸屬</label>
-            <select id="hotel-owner" onchange="toggleSimpleOwner('hotel')">
-              <option value="self" selected>我的房費份額</option>
-              <option value="friend">幫同行友人代墊房費</option>
-            </select>
-          </div>
-          <div class="field" style="grid-column: span 2;">
-            <label>飯店 / 民宿名稱與城市</label>
-            <input type="text" id="hotel-title" placeholder="例如：仁川雲西站飯店 / 高雄巨蛋旁商旅" />
-          </div>
-          <div class="field">
-            <label>入住晚數 (晚)</label>
-            <input type="number" id="hotel-nights" min="1" value="1" placeholder="1" />
-          </div>
-          <div class="field">
-            <label>付款 / 收款狀態</label>
-            <select id="hotel-paid" onchange="toggleInlineForm('hotel')">
-              <option value="true" id="hotel-opt-true">已付款 (刷卡/付清)</option>
-              <option value="false" id="hotel-opt-false">代付款 (未付/現場付)</option>
+            <select id="hotel-mode" onchange="toggleThreeMode('hotel')">
+              <option value="paid">已付款</option>
+              <option value="unpaid">未付款</option>
+              <option value="advance">已代墊</option>
             </select>
           </div>
           <div class="field" id="hotel-paidDate-wrap">
-            <label>結清日期 (選填)</label>
+            <label>付清日期</label>
             <input type="date" id="hotel-paidDate" />
           </div>
           <div class="field" id="hotel-friend-wrap" style="display:none;">
-            <label>訂房 / 分攤對象</label>
-            <input type="text" id="hotel-friend" placeholder="例如：晴 / Agoda現場付" />
+            <label id="hotel-friend-label">對象</label>
+            <input type="text" id="hotel-friend" placeholder="例如：晴" />
           </div>
           <div class="field">
             <label>幣別</label>
@@ -673,7 +661,7 @@
             </select>
           </div>
           <div class="field">
-            <label>原幣金額</label>
+            <label>金額</label>
             <input type="number" id="hotel-amount" placeholder="0" />
           </div>
           <div class="field" id="hotel-rate-wrap" style="display:none;">
@@ -681,76 +669,78 @@
             <input type="number" id="hotel-rate" step="0.0001" value="0.024" />
           </div>
           <div class="field">
-            <button onclick="submitCategoryForm('hotel')">加入住宿</button>
+            <button onclick="submitThreeModeForm('hotel')">加入住宿</button>
           </div>
         </div>
       </div>
 
       <div class="card table-wrap">
         <div class="section-title">
-          <span>💜 住宿花費明細（自動換算平均每晚單價）</span>
+          <span>💜 住宿明細</span>
           <span style="font-size:0.9rem;" id="sub-hotel">共 0 筆｜小計 NT$0</span>
         </div>
         <div id="table-hotel"></div>
       </div>
     </section>
 
-    <!-- 5. 交通 -->
+    <!-- 5. 交通（與周邊、住宿相同簡潔三選一：已付款 / 未付款 / 已代墊） -->
     <section id="panel-transport" class="tab-panel">
       <div class="search-bar">
-        <input type="text" id="search-transport" placeholder="🔍 搜尋路線 (如 桃園-仁川、高鐵)、航空公司或藝人..." oninput="render()" />
+        <input type="text" id="search-transport" placeholder="🔍 搜尋路線、交通工具、藝人或對象..." oninput="render()" />
         <select id="subtype-transport" onchange="render()">
-          <option value="ALL">全部交通工具</option>
+          <option value="ALL">全部交通</option>
           <option value="機票">✈️ 機票</option>
-          <option value="高鐵/火車">🚄 高鐵 / 火車</option>
-          <option value="機場快線/捷運">🚇 機場快線 / 捷運</option>
-          <option value="計程車/接駁">🚕 計程車 / 接駁</option>
+          <option value="高鐵/火車">🚄 高鐵/火車</option>
+          <option value="捷運/機場快線">🚇 捷運/快線</option>
+          <option value="計程車/接駁">🚕 計程車/接駁</option>
         </select>
         <select id="status-transport" onchange="render()">
           <option value="ALL">全部狀態</option>
           <option value="PAID">已付款</option>
-          <option value="UNPAID">代付款 (未付)</option>
+          <option value="UNPAID">未付款</option>
+          <option value="RECEIVABLE">已代墊 (代收款)</option>
         </select>
       </div>
 
       <div class="card">
-        <div class="section-title"><span>➕ 新增交通 / 機票紀錄</span></div>
+        <div class="section-title"><span>➕ 新增交通</span></div>
         <div class="form-grid">
           <div class="field">
-            <label>搭乘 / 出發日期</label>
+            <label>日期</label>
             <input type="date" id="transport-date" value="2027-01-09" />
           </div>
           <div class="field">
-            <label>交通類型</label>
+            <label>類型</label>
             <select id="transport-subType">
               <option value="機票">✈️ 機票</option>
-              <option value="高鐵/火車">🚄 高鐵 / 火車</option>
-              <option value="機場快線/捷運">🚇 機場快線 / 捷運</option>
-              <option value="計程車/接駁">🚕 計程車 / 接駁</option>
+              <option value="高鐵/火車">🚄 高鐵/火車</option>
+              <option value="捷運/機場快線">🚇 捷運/快線</option>
+              <option value="計程車/接駁">🚕 計程車/接駁</option>
             </select>
           </div>
           <div class="field">
-            <label>對應場次 / 藝人 (選填)</label>
+            <label>藝人 / 團體</label>
             <input type="text" id="transport-idol" placeholder="例如：SUPER JUNIOR-D&E" />
           </div>
           <div class="field" style="grid-column: span 2;">
-            <label>班次 / 起訖路線說明</label>
-            <input type="text" id="transport-title" placeholder="例如：長榮航空 桃園 ⇄ 仁川 來回機票 / 高鐵台北-左營" />
+            <label>路線 / 說明</label>
+            <input type="text" id="transport-title" placeholder="例如：桃園 ⇄ 仁川 來回機票" />
           </div>
           <div class="field">
-            <label>付款狀態</label>
-            <select id="transport-paid" onchange="toggleInlineForm('transport')">
-              <option value="true">已付款</option>
-              <option value="false">代付款 (友人代訂未付)</option>
+            <label>帳務歸屬</label>
+            <select id="transport-mode" onchange="toggleThreeMode('transport')">
+              <option value="paid">已付款</option>
+              <option value="unpaid">未付款</option>
+              <option value="advance">已代墊</option>
             </select>
           </div>
           <div class="field" id="transport-paidDate-wrap">
-            <label>付清日期 (選填)</label>
+            <label>付清日期</label>
             <input type="date" id="transport-paidDate" />
           </div>
           <div class="field" id="transport-friend-wrap" style="display:none;">
-            <label>代墊朋友</label>
-            <input type="text" id="transport-friend" placeholder="例如：晴 / 令" />
+            <label id="transport-friend-label">對象</label>
+            <input type="text" id="transport-friend" placeholder="例如：晴" />
           </div>
           <div class="field">
             <label>幣別</label>
@@ -761,7 +751,7 @@
             </select>
           </div>
           <div class="field">
-            <label>原幣金額</label>
+            <label>金額</label>
             <input type="number" id="transport-amount" placeholder="0" />
           </div>
           <div class="field" id="transport-rate-wrap" style="display:none;">
@@ -769,14 +759,14 @@
             <input type="number" id="transport-rate" step="0.0001" value="0.024" />
           </div>
           <div class="field">
-            <button onclick="submitCategoryForm('transport')">加入交通</button>
+            <button onclick="submitThreeModeForm('transport')">加入交通</button>
           </div>
         </div>
       </div>
 
       <div class="card table-wrap">
         <div class="section-title">
-          <span>💚 交通花費明細</span>
+          <span>💚 交通明細</span>
           <span style="font-size:0.9rem;" id="sub-transport">共 0 筆｜小計 NT$0</span>
         </div>
         <div id="table-transport"></div>
@@ -785,8 +775,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'kpop_fan_expenses_2027_autosync_v2';
-    // 已直接內建你部署好的專屬 Google Apps Script 網址
+    const STORAGE_KEY = 'kpop_fan_expenses_2027_autosync_v3';
     const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbynohk-cLKMG430Ldfsp78TTUPaMadMf0oe04jsWIpERdgHQ8_qwVFRItT729zuGh-3Rg/exec';
 
     const defaultData = [
@@ -829,13 +818,32 @@
 
     document.getElementById('merch-date').value = getTodayStr();
 
+    // 自動從標題拆解 [藝人] 與推測藝人名稱（確保從 Sheet 載入時「錢花在誰身上」永遠有資料）
+    function normalizeRecord(r) {
+      let title = String(r.title || '').trim();
+      let idol = String(r.idol || '').trim();
+      const bracketMatch = title.match(/^\[([^\]]+)\]\s*(.+)$/);
+      if (bracketMatch) {
+        if (!idol) idol = bracketMatch[1].trim();
+        title = bracketMatch[2].trim();
+      }
+      if (!idol) {
+        if (/JEONGHAN|JOSHUA|SEVENTEEN/i.test(title)) idol = 'SEVENTEEN (JxJ)';
+        else if (/SUPER JUNIOR|D&E|東海|銀赫|藝聲/i.test(title)) idol = 'SUPER JUNIOR-D&E';
+        else if (/蔡依林/.test(title)) idol = '蔡依林';
+        else if (/張震嶽/.test(title)) idol = '張震嶽';
+      }
+      return { ...r, idol, title };
+    }
+
+    records = records.map(normalizeRecord);
+
     function setSyncStatus(state, text) {
       const badge = document.getElementById('syncBadge');
       badge.className = `sync-badge ${state}`;
       badge.textContent = text;
     }
 
-    // 自動推送最新明細至 Google Sheet
     async function pushToGoogleSheet() {
       setSyncStatus('syncing', '⏳ 正在同步至 Sheet...');
       try {
@@ -847,24 +855,22 @@
         });
         setSyncStatus('', `☁️ 已自動同步 (${new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })})`);
       } catch (err) {
-        setSyncStatus('err', '⚠️ 同步失敗，請稍後再試');
+        setSyncStatus('err', '⚠️ 同步失敗');
       }
     }
 
-    // 從 Google Sheet 拉取最新資料
     async function pullFromGoogleSheet(silent = false) {
       setSyncStatus('syncing', '⏳ 讀取 Sheet 中...');
       try {
         const res = await fetch(WEBHOOK_URL);
         const data = await res.json();
         if (data.status === 'ok' && Array.isArray(data.records) && data.records.length > 0) {
-          records = data.records;
+          records = data.records.map(normalizeRecord);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
           render();
           setSyncStatus('', '☁️ 已與 Google Sheet 同步');
           if (!silent) alert(`已從 Google Sheet 同步最新 ${records.length} 筆資料！`);
         } else {
-          // 若 Sheet 還沒寫入任何資料，首次自動將預設 4 筆推送過去
           await pushToGoogleSheet();
         }
       } catch (err) {
@@ -884,47 +890,32 @@
       render();
     }
 
-    function toggleInlineForm(cat) {
-      const ownerEl = document.getElementById(`${cat}-owner`);
-      const owner = ownerEl ? ownerEl.value : 'self';
-      const isPaid = document.getElementById(`${cat}-paid`).value === 'true';
-      document.getElementById(`${cat}-paidDate-wrap`).style.display = isPaid ? 'flex' : 'none';
-      document.getElementById(`${cat}-friend-wrap`).style.display = (owner === 'friend' || !isPaid) ? 'flex' : 'none';
+    function toggleTicketPaid() {
+      const isPaid = document.getElementById('ticket-paid').value === 'true';
+      document.getElementById('ticket-paidDate-wrap').style.display = isPaid ? 'flex' : 'none';
+      document.getElementById('ticket-friend-wrap').style.display = isPaid ? 'none' : 'flex';
     }
 
-    function toggleMerchOwner() {
-      const owner = document.getElementById('merch-owner').value;
-      const optTrue = document.getElementById('merch-opt-true');
-      const optFalse = document.getElementById('merch-opt-false');
-      const fLabel = document.getElementById('merch-friend-label');
-      if (owner === 'friend') {
-        optTrue.textContent = '已收款 (朋友已給錢)';
-        optFalse.textContent = '代收款 (朋友還沒給錢)';
-        fLabel.textContent = '代買/代墊朋友名字';
-        document.getElementById('merch-paid').value = 'false';
-      } else {
-        optTrue.textContent = '已付款';
-        optFalse.textContent = '代付款 (未付/貨付)';
-        fLabel.textContent = '代墊對象/方式';
-        document.getElementById('merch-paid').value = 'true';
-      }
-      toggleInlineForm('merch');
-    }
+    // 周邊、住宿、交通共用：三選一（已付款 / 未付款 / 已代墊）
+    function toggleThreeMode(cat) {
+      const mode = document.getElementById(`${cat}-mode`).value;
+      const paidDateWrap = document.getElementById(`${cat}-paidDate-wrap`);
+      const friendWrap = document.getElementById(`${cat}-friend-wrap`);
+      const friendLabel = document.getElementById(`${cat}-friend-label`);
 
-    function toggleSimpleOwner(cat) {
-      const owner = document.getElementById(`${cat}-owner`).value;
-      const optTrue = document.getElementById(`${cat}-opt-true`);
-      const optFalse = document.getElementById(`${cat}-opt-false`);
-      if (owner === 'friend') {
-        optTrue.textContent = '已收款 (友人已給錢)';
-        optFalse.textContent = '代收款 (友人未給錢)';
-        document.getElementById(`${cat}-paid`).value = 'false';
+      if (mode === 'paid') {
+        paidDateWrap.style.display = 'flex';
+        friendWrap.style.display = 'none';
+      } else if (mode === 'unpaid') {
+        paidDateWrap.style.display = 'none';
+        friendWrap.style.display = 'flex';
+        friendLabel.textContent = '代墊人/方式';
       } else {
-        optTrue.textContent = '已付款 (刷卡/付清)';
-        optFalse.textContent = '代付款 (未付/現場付)';
-        document.getElementById(`${cat}-paid`).value = 'true';
+        // advance: 已代墊（幫朋友墊錢）
+        paidDateWrap.style.display = 'none';
+        friendWrap.style.display = 'flex';
+        friendLabel.textContent = '幫誰代墊';
       }
-      toggleInlineForm(cat);
     }
 
     function toggleFormRate(cat) {
@@ -938,36 +929,71 @@
       }
     }
 
-    function submitCategoryForm(cat) {
-      const date = document.getElementById(`${cat}-date`).value;
-      const idol = (document.getElementById(`${cat}-idol`)?.value || '').trim();
-      const ownerEl = document.getElementById(`${cat}-owner`);
-      const owner = ownerEl ? ownerEl.value : 'self';
-      const title = document.getElementById(`${cat}-title`).value.trim();
-      const zone = cat === 'ticket' ? document.getElementById('ticket-zone').value.trim() : '';
-      const seat = cat === 'ticket' ? document.getElementById('ticket-seat').value.trim() : '';
-      const subType = cat === 'transport' ? document.getElementById('transport-subType').value : '';
-      const nights = cat === 'hotel' ? (parseInt(document.getElementById('hotel-nights').value, 10) || 1) : 0;
-      const tag = cat === 'merch' ? document.getElementById('merch-tag').value : '';
-      const paid = document.getElementById(`${cat}-paid`).value === 'true';
-      const paidDate = paid ? document.getElementById(`${cat}-paidDate`).value : '';
-      const friend = document.getElementById(`${cat}-friend`).value.trim();
-      const currency = document.getElementById(`${cat}-currency`).value;
-      const rawAmount = parseFloat(document.getElementById(`${cat}-amount`).value);
-      const rate = currency === 'TWD' ? 1 : parseFloat(document.getElementById(`${cat}-rate`).value);
+    function submitTicketForm() {
+      const date = document.getElementById('ticket-date').value;
+      const idol = document.getElementById('ticket-idol').value.trim();
+      const title = document.getElementById('ticket-title').value.trim();
+      const zone = document.getElementById('ticket-zone').value.trim();
+      const seat = document.getElementById('ticket-seat').value.trim();
+      const paid = document.getElementById('ticket-paid').value === 'true';
+      const paidDate = paid ? document.getElementById('ticket-paidDate').value : '';
+      const friend = paid ? '' : document.getElementById('ticket-friend').value.trim();
+      const currency = document.getElementById('ticket-currency').value;
+      const rawAmount = parseFloat(document.getElementById('ticket-amount').value);
+      const rate = currency === 'TWD' ? 1 : parseFloat(document.getElementById('ticket-rate').value);
 
       if (!date || !title || isNaN(rawAmount) || rawAmount < 0) {
-        alert('請完整填寫日期、名稱與正確金額！');
+        alert('請完整填寫日期、演唱會名稱與金額！');
         return;
       }
 
       const twd = Math.round(rawAmount * rate);
       const note = currency === 'TWD' ? '' : `${rawAmount.toLocaleString()} ${currency}`;
 
-      records.push({
-        id: Date.now(), date, category: cat, owner, idol, title, zone, seat,
+      records.push(normalizeRecord({
+        id: Date.now(), date, category: 'ticket', owner: 'self', idol, title, zone, seat,
+        subType: '', nights: 0, tag: '', currency, rawAmount, rate, twd, note, paid, paidDate, friend
+      }));
+      records.sort((a, b) => a.date.localeCompare(b.date));
+      save();
+
+      document.getElementById('ticket-title').value = '';
+      document.getElementById('ticket-zone').value = '';
+      document.getElementById('ticket-seat').value = '';
+      document.getElementById('ticket-amount').value = '';
+      document.getElementById('ticket-friend').value = '';
+      document.getElementById('ticket-paidDate').value = '';
+      render();
+    }
+
+    function submitThreeModeForm(cat) {
+      const date = document.getElementById(`${cat}-date`).value;
+      const idol = document.getElementById(`${cat}-idol`).value.trim();
+      const title = document.getElementById(`${cat}-title`).value.trim();
+      const mode = document.getElementById(`${cat}-mode`).value;
+      const friend = document.getElementById(`${cat}-friend`).value.trim();
+      const paidDate = mode === 'paid' ? document.getElementById(`${cat}-paidDate`).value : '';
+      const nights = cat === 'hotel' ? (parseInt(document.getElementById('hotel-nights').value, 10) || 1) : 0;
+      const subType = cat === 'transport' ? document.getElementById('transport-subType').value : '';
+      const tag = cat === 'merch' ? document.getElementById('merch-tag').value : '';
+      const currency = document.getElementById(`${cat}-currency`).value;
+      const rawAmount = parseFloat(document.getElementById(`${cat}-amount`).value);
+      const rate = currency === 'TWD' ? 1 : parseFloat(document.getElementById(`${cat}-rate`).value);
+
+      if (!date || !title || isNaN(rawAmount) || rawAmount < 0) {
+        alert('請完整填寫日期、名稱與金額！');
+        return;
+      }
+
+      const owner = mode === 'advance' ? 'friend' : 'self';
+      const paid = mode === 'paid';
+      const twd = Math.round(rawAmount * rate);
+      const note = currency === 'TWD' ? '' : `${rawAmount.toLocaleString()} ${currency}`;
+
+      records.push(normalizeRecord({
+        id: Date.now(), date, category: cat, owner, idol, title, zone: '', seat: '',
         subType, nights, tag, currency, rawAmount, rate, twd, note, paid, paidDate, friend
-      });
+      }));
       records.sort((a, b) => a.date.localeCompare(b.date));
       save();
 
@@ -975,19 +1001,15 @@
       document.getElementById(`${cat}-amount`).value = '';
       document.getElementById(`${cat}-friend`).value = '';
       document.getElementById(`${cat}-paidDate`).value = '';
-      if (cat === 'ticket') {
-        document.getElementById('ticket-zone').value = '';
-        document.getElementById('ticket-seat').value = '';
-      }
       render();
     }
 
     function editSeat(id) {
       const target = records.find(r => r.id === id);
       if (!target) return;
-      const newZone = prompt('修改「票區」（例如 黃3D、204區）：', target.zone || '');
+      const newZone = prompt('修改「票區」：', target.zone || '');
       if (newZone === null) return;
-      const newSeat = prompt('修改「座位號碼」（例如 26排 18號）：', target.seat || '');
+      const newSeat = prompt('修改「座位號碼」：', target.seat || '');
       if (newSeat === null) return;
       target.zone = newZone.trim();
       target.seat = newSeat.trim();
@@ -998,8 +1020,7 @@
     function editPaidDate(id) {
       const target = records.find(r => r.id === id);
       if (!target) return;
-      const label = target.owner === 'friend' ? '收款結清日期' : '付清日期';
-      const input = prompt(`請輸入或修改「${label}」（格式 YYYY-MM-DD）：`, target.paidDate || getTodayStr());
+      const input = prompt('修改「結清日期」（YYYY-MM-DD）：', target.paidDate || getTodayStr());
       if (input === null) return;
       target.paidDate = input.trim();
       save();
@@ -1012,17 +1033,13 @@
       const isForFriend = target.owner === 'friend';
 
       if (target.paid) {
-        const msg = isForFriend
-          ? '改為「代收款」，請確認代買朋友名字：'
-          : '改為「代付款」，請輸入代墊朋友或付款方式（例如：晴 / 令 / 賣貨便）：';
-        const who = prompt(msg, target.friend || '');
+        const who = prompt(isForFriend ? '改為已代墊（待收款），請確認對象：' : '改為未付款，請輸入代墊人：', target.friend || '');
         if (who === null) return;
         target.paid = false;
         target.friend = who.trim();
         target.paidDate = '';
       } else {
-        const actionWord = isForFriend ? '已收到朋友款項' : '已付款結清';
-        const pDate = prompt(`確定要將「${target.title}」標記為【${actionWord}】嗎？\n請確認日期（格式 YYYY-MM-DD）：`, getTodayStr());
+        const pDate = prompt(`標記為【${isForFriend ? '已收款' : '已付款'}】，請確認日期：`, getTodayStr());
         if (pDate === null) return;
         target.paid = true;
         target.paidDate = pDate.trim();
@@ -1052,8 +1069,9 @@
         const ownerZh = r.owner === 'friend' ? '幫朋友代買' : '我自己';
         const statusZh = r.owner === 'friend' ? (r.paid ? '已收款' : '代收款') : (r.paid ? '已付款' : '代付款');
         const extraTag = r.subType || (r.nights ? `${r.nights}晚` : (r.tag || '一般消費'));
+        const titleWithIdol = r.idol ? `[${r.idol}] ${r.title}` : r.title;
         return [
-          r.date, catZh, ownerZh, r.title, r.zone || '', r.seat || '',
+          r.date, catZh, ownerZh, titleWithIdol, r.zone || '', r.seat || '',
           extraTag, statusZh, r.paidDate || '', r.friend || '',
           r.currency || 'TWD', r.rawAmount ?? r.twd, r.rate ?? 1, r.twd
         ].map(escapeCSV).join(',');
@@ -1081,7 +1099,7 @@
           if (r.paid === false) unpaidTotal += r.twd;
           else paidTotal += r.twd;
 
-          const idolKey = (r.idol || '').trim() || '未分類藝人/共同行程';
+          const idolKey = (r.idol || '').trim() || '未分類';
           idolSums[idolKey] = (idolSums[idolKey] || 0) + r.twd;
         }
       });
@@ -1104,7 +1122,7 @@
 
       if (total === 0 || idolEntries.length === 0) {
         pieEl.style.background = '#f5edf2';
-        listEl.innerHTML = `<div class="empty-tip">尚無個人支出紀錄 ✨</div>`;
+        listEl.innerHTML = `<div class="empty-tip">尚無支出紀錄 ✨</div>`;
       } else {
         let currentDeg = 0;
         const gradientStops = [];
@@ -1228,12 +1246,12 @@
       const friendSum = filtered.filter(r => r.owner === 'friend').reduce((acc, r) => acc + r.twd, 0);
 
       let subText = `共 ${filtered.length} 筆｜小計 NT$${selfSum.toLocaleString()}`;
-      if (friendSum > 0) subText += `（另有代買/代墊 NT$${friendSum.toLocaleString()}）`;
+      if (friendSum > 0) subText += `（另有已代墊 NT$${friendSum.toLocaleString()}）`;
       document.getElementById(`sub-${catKey}`).textContent = subText;
 
       const container = document.getElementById(`table-${catKey}`);
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="empty-tip">目前沒有符合搜尋條件的紀錄 ✨</div>`;
+        container.innerHTML = `<div class="empty-tip">目前沒有紀錄 ✨</div>`;
         return;
       }
 
@@ -1245,14 +1263,14 @@
         let statusLabel = '';
         if (isForFriend) {
           statusBtnClass = isPaid ? 'status-received' : 'status-receivable';
-          statusLabel = isPaid ? `✓ 已收款${r.friend ? ` (${r.friend})` : ''}` : `💰 代收款${r.friend ? ` (${r.friend})` : ''}`;
+          statusLabel = isPaid ? `✓ 已收款${r.friend ? ` (${r.friend})` : ''}` : `💰 已代墊${r.friend ? ` (${r.friend})` : ''}`;
         } else {
           statusBtnClass = isPaid ? 'status-paid' : 'status-unpaid';
-          statusLabel = isPaid ? '✓ 已付款' : `⏳ 代付款 (${r.friend ? `${r.friend}代墊` : '代墊'})`;
+          statusLabel = isPaid ? '✓ 已付款' : `⏳ 未付款${r.friend ? ` (${r.friend})` : ''}`;
         }
 
         const idolBadge = r.idol ? `<span class="tag-chip tag-idol">${r.idol}</span>` : '';
-        const ownerTag = isForFriend ? `<span class="tag-chip tag-forfriend">幫${r.friend || '朋友'}代買</span>` : '';
+        const ownerTag = isForFriend ? `<span class="tag-chip tag-forfriend">幫${r.friend || '朋友'}代墊</span>` : '';
         const tagHtml = r.tag ? `<span class="tag-chip tag-preorder">${r.tag}</span>` : '';
         const subTypeTag = r.subType ? `<span class="tag-chip tag-sub">${r.subType}</span>` : '';
         const seatInline = (r.zone || r.seat) ? `<small style="color:#4a89a8; font-weight:600;"> [${[r.zone, r.seat].filter(Boolean).join(' ')}]</small>` : '';
@@ -1261,7 +1279,7 @@
           : '';
 
         const paidDateCell = isPaid
-          ? `<span class="paid-date-chip" onclick="editPaidDate(${r.id})" title="點擊修改結清日期">${r.paidDate ? `🗓️ ${r.paidDate}` : '＋ 補填日期'}</span>`
+          ? `<span class="paid-date-chip" onclick="editPaidDate(${r.id})">${r.paidDate ? `🗓️ ${r.paidDate}` : '＋ 補填日期'}</span>`
           : `<span style="color:#ccc;">—</span>`;
 
         const rowClass = isForFriend ? 'row-forfriend' : (isPaid ? '' : 'row-unpaid');
@@ -1286,7 +1304,7 @@
             <tr>
               <th>日期</th>
               <th>項目說明</th>
-              <th>付款 / 收款狀態</th>
+              <th>狀態</th>
               <th>結清日期</th>
               <th class="num">台幣金額</th>
               <th class="num">操作</th>
