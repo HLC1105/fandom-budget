@@ -344,6 +344,7 @@
 
     .friend-highlight input { border-color: #f48fb1; background: #fff8fb; }
     .fx-highlight input { border-color: #95d5b2; background: #f6fdf9; }
+    .fee-highlight input { border-color: #ffcb77; background: #fffcf5; }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.91rem; }
@@ -545,8 +546,12 @@
             <input type="number" id="ticket-rate" step="0.00001" />
           </div>
           <div class="field fx-highlight" id="ticket-actualTwd-wrap" style="display:none;">
-            <label>實刷台幣 (選填)</label>
-            <input type="number" id="ticket-actualTwd" placeholder="已知台幣可直接填" />
+            <label>實刷台幣 (不含手續費)</label>
+            <input type="number" id="ticket-actualTwd" placeholder="選填，如 4416" />
+          </div>
+          <div class="field fee-highlight" id="ticket-fee-wrap" style="display:none;">
+            <label>國外手續費 (%)</label>
+            <input type="number" id="ticket-fee" step="0.1" value="1.5" />
           </div>
           <div class="field">
             <button onclick="submitThreeModeForm('ticket')">加入場次</button>
@@ -634,8 +639,12 @@
             <input type="number" id="merch-rate" step="0.00001" />
           </div>
           <div class="field fx-highlight" id="merch-actualTwd-wrap" style="display:none;">
-            <label>實刷台幣 (選填)</label>
-            <input type="number" id="merch-actualTwd" placeholder="已知台幣可直接填" />
+            <label>實刷台幣 (不含手續費)</label>
+            <input type="number" id="merch-actualTwd" placeholder="選填" />
+          </div>
+          <div class="field fee-highlight" id="merch-fee-wrap" style="display:none;">
+            <label>國外手續費 (%)</label>
+            <input type="number" id="merch-fee" step="0.1" value="1.5" />
           </div>
           <div class="field">
             <button onclick="submitThreeModeForm('merch')">加入周邊</button>
@@ -719,8 +728,12 @@
             <input type="number" id="hotel-rate" step="0.00001" />
           </div>
           <div class="field fx-highlight" id="hotel-actualTwd-wrap" style="display:none;">
-            <label>實刷台幣 (選填)</label>
-            <input type="number" id="hotel-actualTwd" placeholder="已知台幣可直接填" />
+            <label>實刷台幣 (不含手續費)</label>
+            <input type="number" id="hotel-actualTwd" placeholder="選填" />
+          </div>
+          <div class="field fee-highlight" id="hotel-fee-wrap" style="display:none;">
+            <label>國外手續費 (%)</label>
+            <input type="number" id="hotel-fee" step="0.1" value="1.5" />
           </div>
           <div class="field">
             <button onclick="submitThreeModeForm('hotel')">加入住宿</button>
@@ -816,8 +829,12 @@
             <input type="number" id="transport-rate" step="0.00001" />
           </div>
           <div class="field fx-highlight" id="transport-actualTwd-wrap" style="display:none;">
-            <label>實刷台幣 (選填)</label>
-            <input type="number" id="transport-actualTwd" placeholder="已知台幣可直接填" />
+            <label>實刷台幣 (不含手續費)</label>
+            <input type="number" id="transport-actualTwd" placeholder="選填" />
+          </div>
+          <div class="field fee-highlight" id="transport-fee-wrap" style="display:none;">
+            <label>國外手續費 (%)</label>
+            <input type="number" id="transport-fee" step="0.1" value="1.5" />
           </div>
           <div class="field">
             <button onclick="submitThreeModeForm('transport')">加入交通</button>
@@ -863,35 +880,39 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'kpop_fan_expenses_2027_autosync_v9';
+    const STORAGE_KEY = 'kpop_fan_expenses_2027_autosync_v10';
     const IDOL_LIST_KEY = 'kpop_fan_custom_idols_v2';
     const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbynohk-cLKMG430Ldfsp78TTUPaMadMf0oe04jsWIpERdgHQ8_qwVFRItT729zuGh-3Rg/exec';
 
-    // D&E 仁川場已更新為實際刷卡台幣 NT$4,416（反推結算匯率 0.024809）
+    // D&E 仁川場：未含手續費 NT$4,416 + 1.5% 國外手續費 NT$66 = NT$4,482
     const defaultData = [
       {
         id: 1, date: '2027-01-08', category: 'ticket', owner: 'self', idol: 'JxJ',
         title: 'JEONGHAN X JOSHUA JOURNEY INTO [DREAMING] - TAIPEI',
         zone: '黃3D', seat: '26排 18號', subType: '', nights: 0,
-        tag: '', currency: 'TWD', rawAmount: 800, rate: 1, twd: 800, note: '', paid: true, paidDate: '2026-12-02', friend: ''
+        tag: '', currency: 'TWD', rawAmount: 800, rate: 1, feePct: 0, feeTwd: 0, twd: 800,
+        note: '', paid: true, paidDate: '2026-12-02', friend: ''
       },
       {
         id: 2, date: '2027-01-10', category: 'ticket', owner: 'self', idol: 'D&E',
         title: '2027 SUPER JUNIOR-D&E LIVE TOUR D&ESTIVAL: The 15/15 仁川場',
         zone: '204區', seat: 'E排 12號', subType: '', nights: 0,
-        tag: '', currency: 'KRW', rawAmount: 178000, rate: 0.024809, twd: 4416, note: '178,000 KRW', paid: true, paidDate: '', friend: ''
+        tag: '', currency: 'KRW', rawAmount: 178000, rate: 0.02518, feePct: 1.5, feeTwd: 66, twd: 4482,
+        note: '178,000 KRW・含1.5%手續費 NT$66', paid: true, paidDate: '', friend: ''
       },
       {
         id: 3, date: '2027-01-30', category: 'ticket', owner: 'self', idol: '蔡依林',
         title: '蔡依林 PLEASURE 世界巡迴演唱會 TAIPEI 2027',
         zone: '506區', seat: '15排 11號', subType: '', nights: 0,
-        tag: '', currency: 'TWD', rawAmount: 990, rate: 1, twd: 990, note: '', paid: false, paidDate: '', friend: '晴'
+        tag: '', currency: 'TWD', rawAmount: 990, rate: 1, feePct: 0, feeTwd: 0, twd: 990,
+        note: '', paid: false, paidDate: '', friend: '晴'
       },
       {
         id: 4, date: '2027-04-18', category: 'ticket', owner: 'self', idol: '張震嶽',
         title: '張震嶽 2027 演唱會 (1張1800共2張)',
         zone: '黃3C', seat: '10排', subType: '', nights: 0,
-        tag: '', currency: 'TWD', rawAmount: 3600, rate: 1, twd: 3600, note: '', paid: false, paidDate: '', friend: '令'
+        tag: '', currency: 'TWD', rawAmount: 3600, rate: 1, feePct: 0, feeTwd: 0, twd: 3600,
+        note: '', paid: false, paidDate: '', friend: '令'
       }
     ];
 
@@ -899,7 +920,6 @@
     let customIdols = JSON.parse(localStorage.getItem(IDOL_LIST_KEY)) || [];
     let editingRecordId = null;
 
-    // 預設基準匯率（網頁載入時會自動向即時匯率 API 更新最新數值）
     let liveRates = { TWD: 1, KRW: 0.02473, JPY: 0.2145 };
     let rateFetched = false;
 
@@ -910,7 +930,6 @@
       Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12'
     };
 
-    // 自動抓取最新即時外幣匯率（KRW / JPY 對 TWD）
     async function fetchLiveExchangeRates() {
       try {
         const res = await fetch('https://open.er-api.com/v6/latest/TWD');
@@ -921,9 +940,7 @@
           rateFetched = true;
           ['ticket', 'merch', 'hotel', 'transport'].forEach(cat => toggleFormRate(cat));
         }
-      } catch (e) {
-        // 離線時使用內建近期參考匯率
-      }
+      } catch (e) {}
     }
 
     function getTodayISO() {
@@ -962,12 +979,15 @@
         else if (/蔡依林/.test(title)) idol = '蔡依林';
         else if (/張震嶽/.test(title)) idol = '張震嶽';
       }
-      // 修正舊版 Sheet 若還存著 4272，自動校正為你的實際刷卡 NT$4,416
+
+      // 若從舊 Sheet 讀回尚未含手續費的 D&E 仁川場，自動補上 1.5% 手續費 (4416 + 66 = 4482)
       let twd = Number(r.twd) || 0;
       let rate = Number(r.rate) || 1;
-      if (/D&ESTIVAL/i.test(title) && Number(r.rawAmount) === 178000 && twd === 4272) {
-        twd = 4416;
-        rate = 0.024809;
+      let note = r.note || '';
+      if (/D&ESTIVAL/i.test(title) && Number(r.rawAmount) === 178000 && (twd === 4272 || twd === 4416)) {
+        twd = 4482;
+        rate = Number((4482 / 178000).toFixed(5));
+        note = '178,000 KRW・含1.5%手續費 NT$66';
       }
       return {
         ...r,
@@ -976,7 +996,8 @@
         idol,
         title,
         rate,
-        twd
+        twd,
+        note
       };
     }
 
@@ -1107,16 +1128,19 @@
       const cur = document.getElementById(`${cat}-currency`).value;
       const rateWrap = document.getElementById(`${cat}-rate-wrap`);
       const actualTwdWrap = document.getElementById(`${cat}-actualTwd-wrap`);
+      const feeWrap = document.getElementById(`${cat}-fee-wrap`);
       const amtLabel = document.getElementById(`${cat}-amt-label`);
       const rateLabel = document.getElementById(`${cat}-rate-label`);
 
       if (cur === 'TWD') {
         rateWrap.style.display = 'none';
         actualTwdWrap.style.display = 'none';
+        feeWrap.style.display = 'none';
         amtLabel.textContent = '金額';
       } else {
         rateWrap.style.display = 'flex';
         actualTwdWrap.style.display = 'flex';
+        feeWrap.style.display = 'flex';
         amtLabel.textContent = `原幣金額 (${cur})`;
         rateLabel.textContent = rateFetched ? '即時匯率' : '參考匯率';
         document.getElementById(`${cat}-rate`).value = liveRates[cur] || 1;
@@ -1140,30 +1164,42 @@
 
       const currency = document.getElementById(`${cat}-currency`).value;
       const rawAmount = parseFloat(document.getElementById(`${cat}-amount`).value);
-      let rate = currency === 'TWD' ? 1 : parseFloat(document.getElementById(`${cat}-rate`).value);
+      const inputRate = currency === 'TWD' ? 1 : parseFloat(document.getElementById(`${cat}-rate`).value);
       const actualTwdInput = parseFloat(document.getElementById(`${cat}-actualTwd`).value);
+      const feePct = currency === 'TWD' ? 0 : (parseFloat(document.getElementById(`${cat}-fee`).value) || 0);
 
       if (!date || !title || isNaN(rawAmount) || rawAmount < 0) {
         alert('請完整填寫日期、名稱與金額！');
         return;
       }
 
-      // 若有填入「實刷台幣」，直接採用實際台幣金額並反推精準匯率；否則以即時匯率自動換算
+      // 計算未含手續費台幣基準金額 -> 再自動推算並加上國外刷卡手續費
+      let baseTwd = 0;
+      let feeTwd = 0;
       let twd = 0;
-      if (currency !== 'TWD' && !isNaN(actualTwdInput) && actualTwdInput > 0) {
-        twd = Math.round(actualTwdInput);
-        rate = Number((twd / rawAmount).toFixed(6));
+      let effectiveRate = inputRate;
+      let note = '';
+
+      if (currency === 'TWD') {
+        twd = Math.round(rawAmount);
       } else {
-        twd = Math.round(rawAmount * rate);
+        baseTwd = (!isNaN(actualTwdInput) && actualTwdInput > 0)
+          ? Math.round(actualTwdInput)
+          : Math.round(rawAmount * inputRate);
+        feeTwd = Math.round(baseTwd * (feePct / 100));
+        twd = baseTwd + feeTwd;
+        effectiveRate = Number((twd / rawAmount).toFixed(5));
+        note = feePct > 0
+          ? `${rawAmount.toLocaleString()} ${currency}・含${feePct}%手續費 NT$${feeTwd}`
+          : `${rawAmount.toLocaleString()} ${currency}`;
       }
 
       const owner = mode === 'advance' ? 'friend' : 'self';
       const paid = mode === 'paid';
-      const note = currency === 'TWD' ? '' : `${rawAmount.toLocaleString()} ${currency}`;
 
       records.push(normalizeRecord({
         id: Date.now(), date, category: cat, owner, idol, title, zone, seat,
-        subType, nights, tag, currency, rawAmount, rate, twd, note, paid, paidDate, friend
+        subType, nights, tag, currency, rawAmount, rate: effectiveRate, feePct, feeTwd, twd, note, paid, paidDate, friend
       }));
       records.sort((a, b) => a.date.localeCompare(b.date));
 
