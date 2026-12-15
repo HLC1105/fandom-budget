@@ -535,6 +535,7 @@
               <option value="TWD">台幣 (TWD)</option>
               <option value="KRW">韓元 (KRW)</option>
               <option value="JPY">日圓 (JPY)</option>
+              <option value="USD">美金 (USD)</option>
             </select>
           </div>
           <div class="field">
@@ -628,6 +629,7 @@
               <option value="TWD">台幣 (TWD)</option>
               <option value="KRW">韓元 (KRW)</option>
               <option value="JPY">日圓 (JPY)</option>
+              <option value="USD">美金 (USD)</option>
             </select>
           </div>
           <div class="field">
@@ -717,6 +719,7 @@
               <option value="TWD">台幣 (TWD)</option>
               <option value="KRW">韓元 (KRW)</option>
               <option value="JPY">日圓 (JPY)</option>
+              <option value="USD">美金 (USD)</option>
             </select>
           </div>
           <div class="field">
@@ -818,6 +821,7 @@
               <option value="TWD">台幣 (TWD)</option>
               <option value="KRW">韓元 (KRW)</option>
               <option value="JPY">日圓 (JPY)</option>
+              <option value="USD">美金 (USD)</option>
             </select>
           </div>
           <div class="field">
@@ -880,11 +884,10 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'kpop_fan_expenses_2027_autosync_v10';
+    const STORAGE_KEY = 'kpop_fan_expenses_2027_autosync_v11';
     const IDOL_LIST_KEY = 'kpop_fan_custom_idols_v2';
     const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbynohk-cLKMG430Ldfsp78TTUPaMadMf0oe04jsWIpERdgHQ8_qwVFRItT729zuGh-3Rg/exec';
 
-    // D&E 仁川場：未含手續費 NT$4,416 + 1.5% 國外手續費 NT$66 = NT$4,482
     const defaultData = [
       {
         id: 1, date: '2027-01-08', category: 'ticket', owner: 'self', idol: 'JxJ',
@@ -920,7 +923,8 @@
     let customIdols = JSON.parse(localStorage.getItem(IDOL_LIST_KEY)) || [];
     let editingRecordId = null;
 
-    let liveRates = { TWD: 1, KRW: 0.02473, JPY: 0.2145 };
+    // 支援 TWD、KRW、JPY、USD 即時匯率
+    let liveRates = { TWD: 1, KRW: 0.02473, JPY: 0.2145, USD: 32.5 };
     let rateFetched = false;
 
     const macaronPalette = ['#f48fb1', '#8ecae6', '#cdb4db', '#95d5b2', '#ffcb77', '#ffafcc', '#a2d2ff', '#bde0fe'];
@@ -937,6 +941,7 @@
         if (data && data.result === 'success' && data.rates) {
           if (data.rates.KRW) liveRates.KRW = Number((1 / data.rates.KRW).toFixed(5));
           if (data.rates.JPY) liveRates.JPY = Number((1 / data.rates.JPY).toFixed(5));
+          if (data.rates.USD) liveRates.USD = Number((1 / data.rates.USD).toFixed(4));
           rateFetched = true;
           ['ticket', 'merch', 'hotel', 'transport'].forEach(cat => toggleFormRate(cat));
         }
@@ -980,7 +985,6 @@
         else if (/張震嶽/.test(title)) idol = '張震嶽';
       }
 
-      // 若從舊 Sheet 讀回尚未含手續費的 D&E 仁川場，自動補上 1.5% 手續費 (4416 + 66 = 4482)
       let twd = Number(r.twd) || 0;
       let rate = Number(r.rate) || 1;
       let note = r.note || '';
@@ -1173,7 +1177,6 @@
         return;
       }
 
-      // 計算未含手續費台幣基準金額 -> 再自動推算並加上國外刷卡手續費
       let baseTwd = 0;
       let feeTwd = 0;
       let twd = 0;
