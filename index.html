@@ -3,92 +3,230 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027 追星年度花費計算機</title>
+  <title>2027 追星年度花費計算機 🧁</title>
   <style>
     :root {
-      --bg: #f6f7fb;
+      /* 馬卡龍色系變數 */
+      --bg: #fff9fb;
       --card: #ffffff;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --c-ticket: #3b82f6;
-      --c-hotel: #8b5cf6;
-      --c-transport: #10b981;
-      --c-merch: #f59e0b;
+      --primary: #f48fb1;        /* 草莓馬卡龍粉 */
+      --primary-hover: #ec6d98;
+      --text: #5a4a5e;           /* 柔霧可可紫灰文字 */
+      --muted: #98869c;
+      --border: #f3e4ec;
+
+      /* 四大分類馬卡龍色 */
+      --c-ticket: #8ecae6;       /* 晴空蘇打藍 */
+      --c-ticket-text: #1d5d7a;
+      --c-hotel: #cdb4db;        /* 薰衣草芋泥紫 */
+      --c-hotel-text: #563b69;
+      --c-transport: #95d5b2;    /* 薄荷奶綠 */
+      --c-transport-text: #225e40;
+      --c-merch: #ffcb77;        /* 芒果布丁黃 */
+      --c-merch-text: #7a5214;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #fff5f8 0%, #f5f9ff 50%, #fdf8ff 100%);
+      color: var(--text);
+      padding: 22px 16px;
+      min-height: 100vh;
+    }
+
     .container { max-width: 1040px; margin: 0 auto; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; }
-    h1 { margin: 0; font-size: 1.5rem; }
+
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      margin-bottom: 16px; gap: 12px;
+    }
+    h1 { margin: 0; font-size: 1.55rem; color: #6d4c6b; letter-spacing: 0.5px; }
+
     .rule-banner {
-      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
-      padding: 10px 14px; border-radius: 10px; font-size: 0.88rem; margin-bottom: 18px; line-height: 1.5;
+      background: #fff4e6;
+      border: 1.5px dashed #ffd199;
+      color: #8c5a2b;
+      padding: 11px 16px;
+      border-radius: 16px;
+      font-size: 0.88rem;
+      margin-bottom: 20px;
+      line-height: 1.55;
     }
+
     .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+
     select, input, button {
-      padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem;
+      padding: 9px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.93rem;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      transition: all 0.2s ease;
     }
-    button { background: var(--primary); color: #fff; border: none; cursor: pointer; font-weight: 500; }
-    button:hover { background: var(--primary-hover); }
-    button.secondary { background: #fff; color: #1e293b; border: 1px solid var(--border); }
-    button.secondary:hover { background: #f1f5f9; }
-    button.danger { background: #ef4444; padding: 4px 10px; font-size: 0.85rem; }
+    select:focus, input:focus {
+      border-color: #f48fb1;
+      box-shadow: 0 0 0 3px rgba(244, 143, 177, 0.18);
+    }
 
-    /* 狀態按鈕 */
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: 0 3px 8px rgba(244, 143, 177, 0.3);
+    }
+    button:hover { background: var(--primary-hover); transform: translateY(-1px); }
+
+    button.secondary {
+      background: #ffffff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      box-shadow: none;
+    }
+    button.secondary:hover { background: #fdf2f7; border-color: #f48fb1; }
+
+    button.danger {
+      background: #ffe3e8;
+      color: #c94a6a;
+      padding: 5px 11px;
+      font-size: 0.82rem;
+      box-shadow: none;
+      border-radius: 10px;
+    }
+    button.danger:hover { background: #ffc8d3; }
+
+    /* 付款狀態膠囊按鈕 */
     .status-btn {
-      padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; cursor: pointer; border: 1px solid transparent;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: none;
     }
-    .status-paid { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
-    .status-paid:hover { background: #bbf7d0; }
-    .status-unpaid { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
-    .status-unpaid:hover { background: #fecaca; }
+    .status-paid {
+      background: #dff7eb;
+      color: #266b49;
+      border: 1px solid #b8ebd2;
+    }
+    .status-paid:hover { background: #c5f0db; }
 
-    /* 總覽卡片 */
-    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; margin-bottom: 20px; }
-    .card { background: var(--card); padding: 16px; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-    .card .label { font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+    .status-unpaid {
+      background: #ffe5ec;
+      color: #b83b5e;
+      border: 1px solid #ffc2d1;
+    }
+    .status-unpaid:hover { background: #ffd1dd; }
+
+    /* 總覽統計卡片 */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--card);
+      padding: 16px;
+      border-radius: 18px;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 4px 14px rgba(180, 140, 165, 0.06);
+    }
+    .card .label { font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
     .card .value { font-size: 1.35rem; font-weight: 700; }
-    .card.total { background: #1e293b; color: #fff; }
-    .card.total .label { color: #94a3b8; }
-    .card.unpaid-card { background: #fef2f2; border-color: #fecaca; }
-    .card.unpaid-card .label { color: #b91c1c; font-weight: 600; }
-    .card.unpaid-card .value { color: #dc2626; }
+
+    /* 馬卡龍漸層主卡片 */
+    .card.total {
+      background: linear-gradient(135deg, #cdb4db 0%, #ffc8dd 100%);
+      border: none;
+      color: #4a354f;
+    }
+    .card.total .label { color: #5f4566; font-weight: 600; }
+
+    /* 草莓牛奶待付款卡片 */
+    .card.unpaid-card {
+      background: #fff0f4;
+      border-color: #ffc2d4;
+    }
+    .card.unpaid-card .label { color: #c44569; font-weight: 600; }
+    .card.unpaid-card .value { color: #d6456b; }
 
     /* 佔比進度條 */
-    .bar-wrap { background: var(--card); padding: 16px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 20px; }
-    .progress-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: #e2e8f0; margin: 10px 0; }
+    .bar-wrap {
+      background: var(--card);
+      padding: 16px 18px;
+      border-radius: 18px;
+      border: 1.5px solid var(--border);
+      margin-bottom: 20px;
+      box-shadow: 0 4px 14px rgba(180, 140, 165, 0.06);
+    }
+    .progress-bar {
+      display: flex;
+      height: 16px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #f5edf2;
+      margin: 12px 0;
+    }
     .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.85rem; color: var(--muted); }
-    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+    .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
 
     /* 新增表單 */
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; align-items: end; }
-    .field { display: flex; flex-direction: column; gap: 4px; }
-    .field label { font-size: 0.8rem; color: var(--muted); }
-
-    /* 列表 */
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.92rem; }
-    th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; }
-    .badge { padding: 3px 8px; border-radius: 6px; font-size: 0.8rem; color: #fff; font-weight: 500; }
-    .bg-ticket { background: var(--c-ticket); }
-    .bg-hotel { background: var(--c-hotel); }
-    .bg-transport { background: var(--c-transport); }
-    .bg-merch { background: var(--c-merch); }
-    .tag-preorder {
-      display: inline-block; background: #fef3c7; color: #92400e; border: 1px solid #fde68a;
-      font-size: 0.75rem; padding: 1px 6px; border-radius: 4px; margin-left: 6px;
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      align-items: end;
     }
-    .num { text-align: right; font-variant-numeric: tabular-nums; }
-    tr.row-unpaid { background: #fffafa; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+
+    /* 消費明細列表 */
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.92rem; }
+    th, td { padding: 13px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; background: #fdf8fb; }
+    th:first-child { border-top-left-radius: 10px; }
+    th:last-child { border-top-right-radius: 10px; }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+    .bg-ticket { background: var(--c-ticket); color: var(--c-ticket-text); }
+    .bg-hotel { background: var(--c-hotel); color: var(--c-hotel-text); }
+    .bg-transport { background: var(--c-transport); color: var(--c-transport-text); }
+    .bg-merch { background: var(--c-merch); color: var(--c-merch-text); }
+
+    .tag-preorder {
+      display: inline-block;
+      background: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffe69c;
+      font-size: 0.75rem;
+      padding: 2px 7px;
+      border-radius: 8px;
+      margin-left: 6px;
+    }
+    .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+    tr.row-unpaid { background: #fff7fa; }
+    tr:hover { background: #fcf6fa; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>🎫 2027 追星年度花費計算機</h1>
+      <h1>🧁 2027 追星年度花費計算機</h1>
       <div class="toolbar">
         <select id="yearFilter" onchange="render()">
           <option value="2027" selected>2027 年 (依付款/到貨年)</option>
@@ -107,47 +245,47 @@
     </header>
 
     <div class="rule-banner">
-      💡 <strong>跨年周邊記帳原則</strong>：2026 已付清的預購周邊直接略過不計（僅記錄 2027 到貨時的二補運費）；2026 下單但 <strong>2027 才付款/貨到付款</strong> 的周邊，請將日期設為「2027 預計到貨日」並標記為「未付」。
+      🍬 <strong>跨年周邊記帳小提醒</strong>：2026 已付清的預購周邊直接略過不計（僅記錄 2027 到貨時的二補運費）；2026 下單但 <strong>2027 才付款/貨到付款</strong> 的周邊，請將日期設為「2027 預計到貨日」並標記為「未付」。
     </div>
 
     <!-- 統計卡片 -->
     <div class="summary-grid">
       <div class="card total">
-        <div class="label">2027 總花費 (已付+未付)</div>
+        <div class="label">✨ 2027 總花費 (已付+未付)</div>
         <div class="value" id="totalAmount">NT$0</div>
       </div>
       <div class="card unpaid-card">
-        <div class="label">💸 2027 待付款 (代墊/貨付)</div>
+        <div class="label">🍓 2027 待付款 (代墊/貨付)</div>
         <div class="value" id="unpaidAmount">NT$0</div>
       </div>
       <div class="card">
-        <div class="label">🎟️ 演唱會門票</div>
+        <div class="label">🩵 演唱會門票</div>
         <div class="value" id="ticketAmount">NT$0</div>
       </div>
       <div class="card">
-        <div class="label">🏨 住宿花費</div>
+        <div class="label">💜 住宿花費</div>
         <div class="value" id="hotelAmount">NT$0</div>
       </div>
       <div class="card">
-        <div class="label">🚄 交通／機票</div>
+        <div class="label">💚 交通／機票</div>
         <div class="value" id="transportAmount">NT$0</div>
       </div>
       <div class="card">
-        <div class="label">🛍️ 周邊／應援</div>
+        <div class="label">💛 周邊／應援</div>
         <div class="value" id="merchAmount">NT$0</div>
       </div>
     </div>
 
     <!-- 分類比例條 -->
     <div class="bar-wrap">
-      <div style="font-size:0.9rem; font-weight:600;">各項支出佔比</div>
+      <div style="font-size:0.92rem; font-weight:600; color:#6d4c6b;">🍰 各項支出佔比</div>
       <div class="progress-bar" id="progressBar"></div>
       <div class="legend" id="legend"></div>
     </div>
 
     <!-- 新增紀錄 -->
     <div class="card" style="margin-bottom: 20px;">
-      <div style="font-weight:600; margin-bottom:12px;">➕ 新增一筆花費（或登錄 2026 預購、2027 付款之周邊）</div>
+      <div style="font-weight:600; margin-bottom:12px; color:#6d4c6b;">➕ 新增一筆追星花費</div>
       <div class="form-grid">
         <div class="field">
           <label>付款 / 預計到貨日</label>
@@ -177,8 +315,8 @@
         <div class="field">
           <label>付款狀態</label>
           <select id="fPaid" onchange="toggleFriend()">
-            <option value="false">未付 (朋友代墊/貨到付款)</option>
             <option value="true" selected>已付清</option>
+            <option value="false">未付 (朋友代墊/貨到付款)</option>
           </select>
         </div>
         <div class="field" id="friendWrap" style="display:none;">
@@ -210,7 +348,7 @@
     <!-- 明細表格 -->
     <div class="card" style="overflow-x:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-weight:600;">📋 消費明細清單 <small style="color:var(--muted); font-weight:400;">（點擊狀態標籤可一鍵切換已付／未付）</small></span>
+        <span style="font-weight:600; color:#6d4c6b;">📋 消費明細清單 <small style="color:var(--muted); font-weight:400;">（點擊狀態膠囊可一鍵切換已付／未付）</small></span>
         <span style="font-size:0.85rem; color:var(--muted);" id="countLabel">共 0 筆</span>
       </div>
       <table>
@@ -230,7 +368,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'kpop_fan_expenses_2027_v3';
+    const STORAGE_KEY = 'kpop_fan_expenses_2027_macaron_v1';
 
     const defaultData = [
       { id: 1, date: '2027-01-08', category: 'ticket', title: 'JEONGHAN X JOSHUA JOURNEY INTO [DREAMING] - TAIPEI (黃3D 26排18號)', tag: '', twd: 800, note: '', paid: true, friend: '' },
@@ -242,10 +380,10 @@
     let records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData;
 
     const categoryMeta = {
-      ticket: { name: '演唱會', cls: 'bg-ticket', color: '#3b82f6' },
-      hotel: { name: '住宿', cls: 'bg-hotel', color: '#8b5cf6' },
-      transport: { name: '交通', cls: 'bg-transport', color: '#10b981' },
-      merch: { name: '周邊', cls: 'bg-merch', color: '#f59e0b' }
+      ticket: { name: '演唱會', cls: 'bg-ticket', color: '#8ecae6' },
+      hotel: { name: '住宿', cls: 'bg-hotel', color: '#cdb4db' },
+      transport: { name: '交通', cls: 'bg-transport', color: '#95d5b2' },
+      merch: { name: '周邊', cls: 'bg-merch', color: '#ffcb77' }
     };
 
     const defaultRates = { TWD: 1, KRW: 0.024, JPY: 0.215 };
@@ -372,7 +510,7 @@
         <tr class="${isPaid ? '' : 'row-unpaid'}">
           <td>${r.date}</td>
           <td><span class="badge ${categoryMeta[r.category].cls}">${categoryMeta[r.category].name}</span></td>
-          <td>${r.title}${tagHtml} ${r.note ? `<small style="color:#64748b">(${r.note})</small>` : ''}</td>
+          <td>${r.title}${tagHtml} ${r.note ? `<small style="color:#98869c">(${r.note})</small>` : ''}</td>
           <td>
             <button class="status-btn ${isPaid ? 'status-paid' : 'status-unpaid'}" onclick="togglePaidStatus(${r.id})" title="點擊切換付款狀態">
               ${statusLabel}
