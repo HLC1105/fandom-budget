@@ -39,13 +39,24 @@
 
     .container { max-width: 1100px; margin: 0 auto; }
 
-    /* 頂部標題與工具列 */
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       margin-bottom: 16px; gap: 12px;
     }
     h1 { margin: 0; font-size: 1.5rem; color: #6d4c6b; letter-spacing: 0.5px; }
-    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .sync-badge {
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+    .sync-badge.syncing { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .sync-badge.err { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
 
     select, input, button, textarea {
       padding: 9px 13px;
@@ -99,7 +110,6 @@
     }
     button.danger:hover { background: #ffc8d3; }
 
-    /* === 五大主分頁導覽按鈕 === */
     .nav-tabs {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -111,9 +121,7 @@
       margin-bottom: 20px;
       box-shadow: 0 4px 16px rgba(180, 140, 165, 0.08);
     }
-    @media (max-width: 600px) {
-      .nav-tabs { gap: 6px; padding: 6px; }
-    }
+    @media (max-width: 600px) { .nav-tabs { gap: 6px; padding: 6px; } }
     .nav-tab {
       background: transparent;
       color: var(--muted);
@@ -126,13 +134,8 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      transition: all 0.2s ease;
     }
-    .nav-tab:hover {
-      background: #fdf2f7;
-      color: #6d4c6b;
-      transform: none;
-    }
+    .nav-tab:hover { background: #fdf2f7; color: #6d4c6b; transform: none; }
     .nav-tab.active {
       background: linear-gradient(135deg, #f48fb1 0%, #cdb4db 100%);
       color: #ffffff;
@@ -143,7 +146,6 @@
     .tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* 卡片通用樣式 */
     .card {
       background: var(--card);
       padding: 18px;
@@ -164,16 +166,13 @@
       gap: 8px;
     }
 
-    /* === 總覽：八大統計卡片（4 欄 × 2 排） === */
     .summary-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 12px;
       margin-bottom: 18px;
     }
-    @media (max-width: 720px) {
-      .summary-grid { grid-template-columns: repeat(2, 1fr); }
-    }
+    @media (max-width: 720px) { .summary-grid { grid-template-columns: repeat(2, 1fr); } }
     .stat-card {
       background: var(--card);
       padding: 16px;
@@ -196,16 +195,13 @@
     .stat-card.receivable-card .label { color: #92400e; }
     .stat-card.receivable-card .value { color: #b45309; }
 
-    /* === 總覽：「錢都花在誰的身上」圓餅圖＋累積金額卡片 === */
     .idol-layout {
       display: grid;
       grid-template-columns: 240px 1fr;
       gap: 24px;
       align-items: center;
     }
-    @media (max-width: 680px) {
-      .idol-layout { grid-template-columns: 1fr; justify-items: center; }
-    }
+    @media (max-width: 680px) { .idol-layout { grid-template-columns: 1fr; justify-items: center; } }
     .pie-wrapper {
       position: relative;
       width: 210px;
@@ -230,41 +226,15 @@
       padding: 8px;
       box-shadow: inset 0 2px 6px rgba(0,0,0,0.05);
     }
-    .idol-list {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .idol-list { width: 100%; display: flex; flex-direction: column; gap: 10px; }
     .idol-row {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      background: #fdf9fc;
-      padding: 10px 14px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 5px;
+      background: #fdf9fc; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--border);
     }
-    .idol-row-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.93rem;
-      font-weight: 700;
-    }
-    .idol-bar-bg {
-      height: 8px;
-      background: #f1e6ee;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .idol-bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.3s ease;
-    }
+    .idol-row-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.93rem; font-weight: 700; }
+    .idol-bar-bg { height: 8px; background: #f1e6ee; border-radius: 999px; overflow: hidden; }
+    .idol-bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
 
-    /* === 總覽：最近的場次卡片 === */
     .upcoming-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -281,32 +251,16 @@
       gap: 8px;
     }
     .countdown-badge {
-      background: #e0f4fc;
-      color: #185a78;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
+      background: #e0f4fc; color: #185a78; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
     }
 
-    /* 搜尋列 */
     .search-bar {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      background: #fdf8fb;
-      padding: 12px 14px;
-      border-radius: 16px;
-      border: 1.5px solid var(--border);
-      margin-bottom: 16px;
-      align-items: center;
+      display: flex; gap: 10px; flex-wrap: wrap; background: #fdf8fb;
+      padding: 12px 14px; border-radius: 16px; border: 1.5px solid var(--border);
+      margin-bottom: 16px; align-items: center;
     }
-    .search-bar input {
-      flex: 1;
-      min-width: 200px;
-    }
+    .search-bar input { flex: 1; min-width: 200px; }
 
-    /* 票根座位卡片 */
     .seat-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -327,12 +281,8 @@
     }
     .ticket-stub.unpaid-stub { border-left-color: #f48fb1; background: #fffcfd; }
     .ticket-date {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #4a89a8;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      font-size: 0.8rem; font-weight: 700; color: #4a89a8;
+      display: flex; justify-content: space-between; align-items: center;
     }
     .ticket-show { font-size: 0.95rem; font-weight: 700; color: #4a3f55; line-height: 1.38; }
     .ticket-seat-box { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
@@ -341,24 +291,13 @@
     .pill-seat { background: #f3e8ff; color: #5b3782; }
     .pill-idol { background: #ffe5ec; color: #b83b5e; }
     .ticket-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-top: 1px dashed #e2eef5;
-      padding-top: 7px;
-      font-size: 0.8rem;
-      color: var(--muted);
+      display: flex; justify-content: space-between; align-items: center;
+      border-top: 1px dashed #e2eef5; padding-top: 7px; font-size: 0.8rem; color: var(--muted);
     }
 
-    /* 狀態按鈕與表格 */
     .status-btn {
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: none;
-      white-space: nowrap;
+      padding: 5px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; box-shadow: none; white-space: nowrap;
     }
     .status-paid { background: #dff7eb; color: #266b49; border: 1px solid #b8ebd2; }
     .status-paid:hover { background: #c5f0db; }
@@ -370,15 +309,8 @@
     .status-received:hover { background: #bae6fd; }
 
     .paid-date-chip {
-      display: inline-block;
-      font-size: 0.82rem;
-      color: #266b49;
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      padding: 3px 8px;
-      border-radius: 8px;
-      cursor: pointer;
-      white-space: nowrap;
+      display: inline-block; font-size: 0.82rem; color: #266b49; background: #f0fdf4;
+      border: 1px solid #bbf7d0; padding: 3px 8px; border-radius: 8px; cursor: pointer; white-space: nowrap;
     }
     .paid-date-chip:hover { background: #dcfce7; }
 
@@ -399,13 +331,8 @@
     td:nth-child(2) { min-width: 210px; }
 
     .tag-chip {
-      display: inline-block;
-      font-size: 0.75rem;
-      padding: 2px 7px;
-      border-radius: 8px;
-      margin-left: 6px;
-      white-space: nowrap;
-      font-weight: 600;
+      display: inline-block; font-size: 0.75rem; padding: 2px 7px;
+      border-radius: 8px; margin-left: 6px; white-space: nowrap; font-weight: 600;
     }
     .tag-preorder { background: #fff3cd; color: #856404; border: 1px solid #ffe69c; }
     .tag-forfriend { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
@@ -417,16 +344,6 @@
     tr.row-forfriend { background: #f8fcff; }
     tr:hover { background: #fcf6fa; }
     .empty-tip { color: var(--muted); font-size: 0.9rem; padding: 16px 4px; text-align: center; }
-
-    /* 彈窗 */
-    .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(90, 74, 94, 0.35);
-      align-items: center; justify-content: center; padding: 16px; z-index: 999;
-    }
-    .modal-box {
-      background: #fff; border-radius: 20px; padding: 20px; max-width: 560px; width: 100%;
-      border: 1.5px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.12);
-    }
   </style>
 </head>
 <body>
@@ -434,15 +351,15 @@
     <header>
       <h1>🧁 2027 追星年度花費計算機</h1>
       <div class="toolbar">
+        <span class="sync-badge" id="syncBadge">☁️ 已連線 Google Sheet</span>
         <select id="yearFilter" onchange="render()">
           <option value="ACTIVE" selected>2027 帳本 ＋ 2026年底紀錄</option>
           <option value="2027">只看 2027 年</option>
           <option value="2026">只看 2026 年底紀錄</option>
           <option value="ALL">全部年份</option>
         </select>
-        <button class="sheet-btn" onclick="exportToGoogleSheetCSV()">📊 匯出 Google Sheet (.csv)</button>
-        <button class="secondary" onclick="openImportModal()">📥 從 Google Sheet 匯入</button>
-        <input type="file" id="csvFileInput" accept=".csv" style="display:none" onchange="importCSVFile(event)" />
+        <button class="sheet-btn" onclick="pullFromGoogleSheet(false)">🔄 重新從 Sheet 同步</button>
+        <button class="secondary" onclick="exportToGoogleSheetCSV()">📥 匯出 CSV</button>
       </div>
     </header>
 
@@ -455,11 +372,8 @@
       <button class="nav-tab" data-tab="transport" onclick="switchTab('transport')">🚄 交通</button>
     </nav>
 
-    <!-- =========================================================
-         分頁 1：📊 總覽
-         ========================================================= -->
+    <!-- 1. 總覽 -->
     <section id="panel-overview" class="tab-panel active">
-      <!-- 原先 8 個統計卡片 -->
       <div class="summary-grid">
         <div class="stat-card total">
           <div class="label" id="totalLabel">✨ 2027 總花費</div>
@@ -496,7 +410,6 @@
         </div>
       </div>
 
-      <!-- 新增卡片：💖 錢都花在誰的身上（圓餅圖 ＋ 累積金額排行） -->
       <div class="card">
         <div class="section-title">
           <span>💖 錢都花在誰的身上（本命支出圓餅圖 ＆ 累積金額）</span>
@@ -513,7 +426,6 @@
         </div>
       </div>
 
-      <!-- 最下面：📅 最近的場次 -->
       <div class="card">
         <div class="section-title">
           <span>📅 最近的場次（即將到來的演出倒數）</span>
@@ -523,11 +435,8 @@
       </div>
     </section>
 
-    <!-- =========================================================
-         分頁 2：🎟️ 場次
-         ========================================================= -->
+    <!-- 2. 場次 -->
     <section id="panel-ticket" class="tab-panel">
-      <!-- 最上方搜尋功能 -->
       <div class="search-bar">
         <input type="text" id="search-ticket" placeholder="🔍 搜尋場次名稱、藝人、票區 (如 204、黃3D) 或代墊人..." oninput="render()" />
         <select id="status-ticket" onchange="render()">
@@ -537,7 +446,6 @@
         </select>
       </div>
 
-      <!-- 座位牆卡片 -->
       <div class="card" style="background: linear-gradient(180deg, #ffffff 0%, #f7fbff 100%); border-color:#d8eef8;">
         <div class="section-title">
           <span style="color:#2b5876;">🎟️ 演唱會區域與座位牆</span>
@@ -546,7 +454,6 @@
         <div class="seat-grid" id="seatGrid"></div>
       </div>
 
-      <!-- 新增場次表單 -->
       <div class="card">
         <div class="section-title"><span>➕ 新增一場演唱會門票</span></div>
         <div class="form-grid">
@@ -607,7 +514,6 @@
         </div>
       </div>
 
-      <!-- 場次明細列表 -->
       <div class="card table-wrap">
         <div class="section-title">
           <span>📋 場次門票明細</span>
@@ -617,11 +523,8 @@
       </div>
     </section>
 
-    <!-- =========================================================
-         分頁 3：🛍️ 周邊
-         ========================================================= -->
+    <!-- 3. 周邊 -->
     <section id="panel-merch" class="tab-panel">
-      <!-- 最上方搜尋功能 -->
       <div class="search-bar">
         <input type="text" id="search-merch" placeholder="🔍 搜尋周邊品項、藝人、代買朋友名字 (如 晴) 或 2026預購..." oninput="render()" />
         <select id="status-merch" onchange="render()">
@@ -632,7 +535,6 @@
         </select>
       </div>
 
-      <!-- 新增周邊表單 -->
       <div class="card">
         <div class="section-title"><span>➕ 新增周邊紀錄（支援 2026 年底與幫朋友代買）</span></div>
         <div class="form-grid">
@@ -700,7 +602,6 @@
         </div>
       </div>
 
-      <!-- 周邊明細列表 -->
       <div class="card table-wrap">
         <div class="section-title">
           <span>💛 周邊消費明細</span>
@@ -710,9 +611,7 @@
       </div>
     </section>
 
-    <!-- =========================================================
-         分頁 4：🏨 住宿（專屬規劃：晚數、均價、同行分攤）
-         ========================================================= -->
+    <!-- 4. 住宿 -->
     <section id="panel-hotel" class="tab-panel">
       <div class="search-bar">
         <input type="text" id="search-hotel" placeholder="🔍 搜尋飯店名稱、城市 (如 仁川、高雄) 或分攤朋友..." oninput="render()" />
@@ -724,7 +623,6 @@
         </select>
       </div>
 
-      <!-- 新增住宿表單 -->
       <div class="card">
         <div class="section-title"><span>➕ 新增住宿訂房紀錄</span></div>
         <div class="form-grid">
@@ -788,7 +686,6 @@
         </div>
       </div>
 
-      <!-- 住宿明細列表 -->
       <div class="card table-wrap">
         <div class="section-title">
           <span>💜 住宿花費明細（自動換算平均每晚單價）</span>
@@ -798,9 +695,7 @@
       </div>
     </section>
 
-    <!-- =========================================================
-         分頁 5：🚄 交通（專屬規劃：交通工具分類、起訖路線）
-         ========================================================= -->
+    <!-- 5. 交通 -->
     <section id="panel-transport" class="tab-panel">
       <div class="search-bar">
         <input type="text" id="search-transport" placeholder="🔍 搜尋路線 (如 桃園-仁川、高鐵)、航空公司或藝人..." oninput="render()" />
@@ -818,7 +713,6 @@
         </select>
       </div>
 
-      <!-- 新增交通表單 -->
       <div class="card">
         <div class="section-title"><span>➕ 新增交通 / 機票紀錄</span></div>
         <div class="form-grid">
@@ -880,7 +774,6 @@
         </div>
       </div>
 
-      <!-- 交通明細列表 -->
       <div class="card table-wrap">
         <div class="section-title">
           <span>💚 交通花費明細</span>
@@ -891,28 +784,11 @@
     </section>
   </div>
 
-  <!-- 從 Google Sheet 匯入彈窗 -->
-  <div class="modal-backdrop" id="importModal">
-    <div class="modal-box">
-      <h3 style="margin-top:0; color:#6d4c6b;">📥 從 Google Sheet 匯入備份</h3>
-      <p style="font-size:0.88rem; color:var(--muted); line-height:1.5;">
-        你可以直接選擇之前匯出的 <strong>.csv 檔案</strong>，或是直接在 Google Sheet 裡選取明細資料列按 <strong>Ctrl+C / Cmd+C</strong> 複製後貼到下方框框：
-      </p>
-      <div style="margin-bottom:10px;">
-        <button class="sheet-btn" onclick="document.getElementById('csvFileInput').click()">📂 選擇 .csv 檔案匯入</button>
-      </div>
-      <textarea id="pasteArea" rows="6" style="width:100%; font-size:0.85rem;" placeholder="或直接在此貼上從 Google Sheet 複製的表格列..."></textarea>
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
-        <button class="secondary" onclick="closeImportModal()">取消</button>
-        <button onclick="importFromPastedSheet()">確認覆蓋匯入</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const STORAGE_KEY = 'kpop_fan_expenses_2027_5tabs_v1';
+    const STORAGE_KEY = 'kpop_fan_expenses_2027_autosync_v2';
+    // 已直接內建你部署好的專屬 Google Apps Script 網址
+    const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbynohk-cLKMG430Ldfsp78TTUPaMadMf0oe04jsWIpERdgHQ8_qwVFRItT729zuGh-3Rg/exec';
 
-    // 內建 2027 年 4 場演唱會（已帶入藝人分類、最新張震嶽 2 張 NT$3,600 與晴/令代墊）
     const defaultData = [
       {
         id: 1, date: '2027-01-08', category: 'ticket', owner: 'self', idol: 'SEVENTEEN (JxJ)',
@@ -942,11 +818,7 @@
 
     let records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData;
 
-    const macaronPalette = [
-      '#f48fb1', '#8ecae6', '#cdb4db', '#95d5b2', '#ffcb77', '#ffafcc', '#a2d2ff', '#bde0fe'
-    ];
-
-    const catNameMap = { '門票': 'ticket', '住宿': 'hotel', '交通': 'transport', '車票': 'transport', '周邊': 'merch' };
+    const macaronPalette = ['#f48fb1', '#8ecae6', '#cdb4db', '#95d5b2', '#ffcb77', '#ffafcc', '#a2d2ff', '#bde0fe'];
     const catZhMap = { ticket: '門票', hotel: '住宿', transport: '交通', merch: '周邊' };
     const defaultRates = { TWD: 1, KRW: 0.024, JPY: 0.215 };
 
@@ -955,17 +827,60 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    // 初始化周邊預設日期為今天（方便記 2026 年底代墊）
     document.getElementById('merch-date').value = getTodayStr();
 
-    // 五大按鈕分頁切換
+    function setSyncStatus(state, text) {
+      const badge = document.getElementById('syncBadge');
+      badge.className = `sync-badge ${state}`;
+      badge.textContent = text;
+    }
+
+    // 自動推送最新明細至 Google Sheet
+    async function pushToGoogleSheet() {
+      setSyncStatus('syncing', '⏳ 正在同步至 Sheet...');
+      try {
+        await fetch(WEBHOOK_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ records })
+        });
+        setSyncStatus('', `☁️ 已自動同步 (${new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })})`);
+      } catch (err) {
+        setSyncStatus('err', '⚠️ 同步失敗，請稍後再試');
+      }
+    }
+
+    // 從 Google Sheet 拉取最新資料
+    async function pullFromGoogleSheet(silent = false) {
+      setSyncStatus('syncing', '⏳ 讀取 Sheet 中...');
+      try {
+        const res = await fetch(WEBHOOK_URL);
+        const data = await res.json();
+        if (data.status === 'ok' && Array.isArray(data.records) && data.records.length > 0) {
+          records = data.records;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+          render();
+          setSyncStatus('', '☁️ 已與 Google Sheet 同步');
+          if (!silent) alert(`已從 Google Sheet 同步最新 ${records.length} 筆資料！`);
+        } else {
+          // 若 Sheet 還沒寫入任何資料，首次自動將預設 4 筆推送過去
+          await pushToGoogleSheet();
+        }
+      } catch (err) {
+        setSyncStatus('err', '⚠️ 無法讀取 Sheet');
+        if (!silent) alert('讀取失敗，請確認 Apps Script 部署權限已設為「所有人」！');
+      }
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      pushToGoogleSheet();
+    }
+
     function switchTab(tabKey) {
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tabKey);
-      });
-      document.querySelectorAll('.tab-panel').forEach(panel => {
-        panel.classList.toggle('active', panel.id === `panel-${tabKey}`);
-      });
+      document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabKey));
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.toggle('active', panel.id === `panel-${tabKey}`));
       render();
     }
 
@@ -1021,10 +936,6 @@
         wrap.style.display = 'flex';
         document.getElementById(`${cat}-rate`).value = defaultRates[cur] || 1;
       }
-    }
-
-    function save() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
     }
 
     function submitCategoryForm(cat) {
@@ -1127,11 +1038,10 @@
       render();
     }
 
-    // === Google Sheet CSV 匯出 / 匯入 ===
     function exportToGoogleSheetCSV() {
       const headers = [
-        '活動/到貨日', '分類明細', '帳務歸屬', '藝人/團體', '項目/場次名稱', '票區', '座位號碼',
-        '訂單性質/補充', '付款/收款狀態', '結清日期', '代墊/代買對象', '原幣別', '原幣金額', '匯率', '台幣金額'
+        '活動/到貨日', '分類明細', '帳務歸屬', '項目/場次名稱', '票區', '座位號碼',
+        '訂單性質', '付款/收款狀態', '結清日期', '代墊/代買對象', '原幣別', '原幣金額', '匯率', '台幣金額'
       ];
       const escapeCSV = (val) => {
         const s = String(val ?? '');
@@ -1143,7 +1053,7 @@
         const statusZh = r.owner === 'friend' ? (r.paid ? '已收款' : '代收款') : (r.paid ? '已付款' : '代付款');
         const extraTag = r.subType || (r.nights ? `${r.nights}晚` : (r.tag || '一般消費'));
         return [
-          r.date, catZh, ownerZh, r.idol || '', r.title, r.zone || '', r.seat || '',
+          r.date, catZh, ownerZh, r.title, r.zone || '', r.seat || '',
           extraTag, statusZh, r.paidDate || '', r.friend || '',
           r.currency || 'TWD', r.rawAmount ?? r.twd, r.rate ?? 1, r.twd
         ].map(escapeCSV).join(',');
@@ -1152,82 +1062,15 @@
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `追星花費備份_GoogleSheet_${getTodayStr()}.csv`;
+      a.download = `追星花費備份_${getTodayStr()}.csv`;
       a.click();
     }
 
-    function openImportModal() { document.getElementById('importModal').style.display = 'flex'; }
-    function closeImportModal() { document.getElementById('importModal').style.display = 'none'; }
-
-    function parseAndLoadRows(rows2D) {
-      const parsed = [];
-      rows2D.forEach((cols, idx) => {
-        if (cols.length < 4) return;
-        const date = (cols[0] || '').trim();
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
-        const catKey = catNameMap[(cols[1] || '').trim()] || 'ticket';
-        const owner = (cols[2] || '').includes('朋友') ? 'friend' : 'self';
-        const idol = (cols[3] || '').trim();
-        const title = (cols[4] || '').trim();
-        const zone = (cols[5] || '').trim();
-        const seat = (cols[6] || '').trim();
-        const extra = (cols[7] || '').trim();
-        const statusStr = (cols[8] || '').trim();
-        const paid = statusStr.includes('已付') || statusStr.includes('已收');
-        const paidDate = (cols[9] || '').trim();
-        const friend = (cols[10] || '').trim();
-        const currency = (cols[11] || 'TWD').trim() || 'TWD';
-        const rawAmount = parseFloat(String(cols[12] || '0').replace(/,/g, '')) || 0;
-        const rate = parseFloat(cols[13] || '1') || 1;
-        const twdRaw = parseFloat(String(cols[14] || '0').replace(/[^\d.-]/g, ''));
-        const twd = !isNaN(twdRaw) && twdRaw > 0 ? Math.round(twdRaw) : Math.round(rawAmount * rate);
-        const note = currency === 'TWD' ? '' : `${rawAmount.toLocaleString()} ${currency}`;
-
-        parsed.push({
-          id: Date.now() + idx, date, category: catKey, owner, idol, title, zone, seat,
-          subType: catKey === 'transport' ? extra : '',
-          nights: catKey === 'hotel' ? (parseInt(extra, 10) || 1) : 0,
-          tag: catKey === 'merch' && extra !== '一般消費' ? extra : '',
-          currency, rawAmount, rate, twd, note, paid, paidDate, friend
-        });
-      });
-
-      if (parsed.length === 0) {
-        alert('未偵測到有效的日期資料列（日期格式需為 YYYY-MM-DD），請確認複製範圍！');
-        return;
-      }
-      records = parsed.sort((a, b) => a.date.localeCompare(b.date));
-      save();
-      render();
-      closeImportModal();
-      alert(`成功匯入 ${parsed.length} 筆資料！`);
-    }
-
-    function importCSVFile(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const text = ev.target.result.replace(/^\uFEFF/, '');
-        parseAndLoadRows(text.split(/\r?\n/).map(line => line.split(',')));
-      };
-      reader.readAsText(file);
-    }
-
-    function importFromPastedSheet() {
-      const text = document.getElementById('pasteArea').value.trim();
-      if (!text) return;
-      parseAndLoadRows(text.split(/\r?\n/).map(line => line.includes('\t') ? line.split('\t') : line.split(',')));
-    }
-
-    // === 渲染「總覽」分頁 ===
     function renderOverview(yearFiltered) {
       const sums = { ticket: 0, hotel: 0, transport: 0, merch: 0 };
       let paidTotal = 0;
       let unpaidTotal = 0;
       let receivableTotal = 0;
-
-      // 統計「錢都花在誰的身上」
       const idolSums = {};
 
       yearFiltered.forEach(r => {
@@ -1254,7 +1097,6 @@
       document.getElementById('transportAmount').textContent = `NT$${sums.transport.toLocaleString()}`;
       document.getElementById('merchAmount').textContent = `NT$${sums.merch.toLocaleString()}`;
 
-      // 渲染「錢都花在誰的身上」圓餅圖與累積金額列表
       const idolEntries = Object.entries(idolSums).sort((a, b) => b[1] - a[1]);
       const pieEl = document.getElementById('idolPieChart');
       const listEl = document.getElementById('idolBreakdownList');
@@ -1262,13 +1104,13 @@
 
       if (total === 0 || idolEntries.length === 0) {
         pieEl.style.background = '#f5edf2';
-        listEl.innerHTML = `<div class="empty-tip">尚無個人支出紀錄，新增門票或周邊時填寫「藝人/團體」就會自動繪製圓餅圖！</div>`;
+        listEl.innerHTML = `<div class="empty-tip">尚無個人支出紀錄 ✨</div>`;
       } else {
         let currentDeg = 0;
         const gradientStops = [];
         listEl.innerHTML = idolEntries.map(([name, amt], idx) => {
           const color = macaronPalette[idx % macaronPalette.length];
-          const pct = ((amt / total) * 100);
+          const pct = (amt / total) * 100;
           const deg = (amt / total) * 360;
           gradientStops.push(`${color} ${currentDeg.toFixed(1)}deg ${(currentDeg + deg).toFixed(1)}deg`);
           currentDeg += deg;
@@ -1288,7 +1130,6 @@
         pieEl.style.background = `conic-gradient(${gradientStops.join(', ')})`;
       }
 
-      // 渲染最下面「最近的場次」
       const today = getTodayStr();
       const upcoming = records
         .filter(r => r.category === 'ticket' && r.owner !== 'friend' && r.date >= today)
@@ -1297,7 +1138,7 @@
 
       const upGrid = document.getElementById('upcomingConcertsGrid');
       if (upcoming.length === 0) {
-        upGrid.innerHTML = `<div class="empty-tip">目前沒有即將到來的場次，快去「🎟️ 場次」分頁新增吧！</div>`;
+        upGrid.innerHTML = `<div class="empty-tip">目前沒有即將到來的場次 ✨</div>`;
       } else {
         upGrid.innerHTML = upcoming.map(c => {
           const diffDays = Math.ceil((new Date(c.date) - new Date(today)) / (1000 * 60 * 60 * 24));
@@ -1323,7 +1164,6 @@
       }
     }
 
-    // === 渲染各分類明細表（含搜尋與篩選） ===
     function renderCategoryPanel(catKey, yearFiltered) {
       const keyword = (document.getElementById(`search-${catKey}`)?.value || '').trim().toLowerCase();
       const statusFilter = document.getElementById(`status-${catKey}`)?.value || 'ALL';
@@ -1346,7 +1186,6 @@
         return true;
       });
 
-      // 如果是場次分頁，同步更新上方的「座位牆」
       if (catKey === 'ticket') {
         const seatItems = filtered.filter(r => r.owner !== 'friend');
         document.getElementById('concertCount').textContent = `顯示 ${seatItems.length} 場`;
@@ -1477,6 +1316,7 @@
     }
 
     render();
+    pullFromGoogleSheet(true);
   </script>
 </body>
 </html>
