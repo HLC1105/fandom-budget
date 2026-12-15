@@ -309,7 +309,6 @@
     .status-received { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
     .status-received:hover { background: #bae6fd; }
 
-    /* 唯有結清日期保留可點選日曆 */
     .inline-date-input {
       padding: 4px 8px;
       font-size: 0.82rem;
@@ -335,32 +334,16 @@
     .field { display: flex; flex-direction: column; gap: 5px; }
     .field label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
 
-    .idol-select-row {
-      display: flex;
-      gap: 6px;
-    }
-    .idol-select-row select {
-      flex: 1;
-      min-width: 0;
-    }
+    .idol-select-row { display: flex; gap: 6px; }
+    .idol-select-row select { flex: 1; min-width: 0; }
     .add-idol-mini-btn {
-      padding: 0 11px;
-      background: #fce7f3;
-      color: #9d174d;
-      border: 1.5px solid #fbcfe8;
-      box-shadow: none;
-      font-size: 0.9rem;
-      flex-shrink: 0;
+      padding: 0 11px; background: #fce7f3; color: #9d174d;
+      border: 1.5px solid #fbcfe8; box-shadow: none; font-size: 0.9rem; flex-shrink: 0;
     }
-    .add-idol-mini-btn:hover {
-      background: #fbcfe8;
-      transform: none;
-    }
+    .add-idol-mini-btn:hover { background: #fbcfe8; transform: none; }
 
-    .friend-highlight input {
-      border-color: #f48fb1;
-      background: #fff8fb;
-    }
+    .friend-highlight input { border-color: #f48fb1; background: #fff8fb; }
+    .fx-highlight input { border-color: #95d5b2; background: #f6fdf9; }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.91rem; }
@@ -554,12 +537,16 @@
             </select>
           </div>
           <div class="field">
-            <label>金額</label>
+            <label id="ticket-amt-label">金額</label>
             <input type="number" id="ticket-amount" placeholder="0" />
           </div>
           <div class="field" id="ticket-rate-wrap" style="display:none;">
-            <label>匯率</label>
-            <input type="number" id="ticket-rate" step="0.0001" value="0.024" />
+            <label id="ticket-rate-label">即時匯率</label>
+            <input type="number" id="ticket-rate" step="0.00001" />
+          </div>
+          <div class="field fx-highlight" id="ticket-actualTwd-wrap" style="display:none;">
+            <label>實刷台幣 (選填)</label>
+            <input type="number" id="ticket-actualTwd" placeholder="已知台幣可直接填" />
           </div>
           <div class="field">
             <button onclick="submitThreeModeForm('ticket')">加入場次</button>
@@ -639,12 +626,16 @@
             </select>
           </div>
           <div class="field">
-            <label>金額</label>
+            <label id="merch-amt-label">金額</label>
             <input type="number" id="merch-amount" placeholder="0" />
           </div>
           <div class="field" id="merch-rate-wrap" style="display:none;">
-            <label>匯率</label>
-            <input type="number" id="merch-rate" step="0.0001" value="0.024" />
+            <label id="merch-rate-label">即時匯率</label>
+            <input type="number" id="merch-rate" step="0.00001" />
+          </div>
+          <div class="field fx-highlight" id="merch-actualTwd-wrap" style="display:none;">
+            <label>實刷台幣 (選填)</label>
+            <input type="number" id="merch-actualTwd" placeholder="已知台幣可直接填" />
           </div>
           <div class="field">
             <button onclick="submitThreeModeForm('merch')">加入周邊</button>
@@ -720,12 +711,16 @@
             </select>
           </div>
           <div class="field">
-            <label>金額</label>
+            <label id="hotel-amt-label">金額</label>
             <input type="number" id="hotel-amount" placeholder="0" />
           </div>
           <div class="field" id="hotel-rate-wrap" style="display:none;">
-            <label>匯率</label>
-            <input type="number" id="hotel-rate" step="0.0001" value="0.024" />
+            <label id="hotel-rate-label">即時匯率</label>
+            <input type="number" id="hotel-rate" step="0.00001" />
+          </div>
+          <div class="field fx-highlight" id="hotel-actualTwd-wrap" style="display:none;">
+            <label>實刷台幣 (選填)</label>
+            <input type="number" id="hotel-actualTwd" placeholder="已知台幣可直接填" />
           </div>
           <div class="field">
             <button onclick="submitThreeModeForm('hotel')">加入住宿</button>
@@ -813,12 +808,16 @@
             </select>
           </div>
           <div class="field">
-            <label>金額</label>
+            <label id="transport-amt-label">金額</label>
             <input type="number" id="transport-amount" placeholder="0" />
           </div>
           <div class="field" id="transport-rate-wrap" style="display:none;">
-            <label>匯率</label>
-            <input type="number" id="transport-rate" step="0.0001" value="0.024" />
+            <label id="transport-rate-label">即時匯率</label>
+            <input type="number" id="transport-rate" step="0.00001" />
+          </div>
+          <div class="field fx-highlight" id="transport-actualTwd-wrap" style="display:none;">
+            <label>實刷台幣 (選填)</label>
+            <input type="number" id="transport-actualTwd" placeholder="已知台幣可直接填" />
           </div>
           <div class="field">
             <button onclick="submitThreeModeForm('transport')">加入交通</button>
@@ -864,11 +863,11 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'kpop_fan_expenses_2027_autosync_v8';
+    const STORAGE_KEY = 'kpop_fan_expenses_2027_autosync_v9';
     const IDOL_LIST_KEY = 'kpop_fan_custom_idols_v2';
     const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbynohk-cLKMG430Ldfsp78TTUPaMadMf0oe04jsWIpERdgHQ8_qwVFRItT729zuGh-3Rg/exec';
 
-    // 明確定義你目前輸入的 2027 年 4 場演唱會（藝人名稱統一為：JxJ、D&E、蔡依林、張震嶽）
+    // D&E 仁川場已更新為實際刷卡台幣 NT$4,416（反推結算匯率 0.024809）
     const defaultData = [
       {
         id: 1, date: '2027-01-08', category: 'ticket', owner: 'self', idol: 'JxJ',
@@ -880,7 +879,7 @@
         id: 2, date: '2027-01-10', category: 'ticket', owner: 'self', idol: 'D&E',
         title: '2027 SUPER JUNIOR-D&E LIVE TOUR D&ESTIVAL: The 15/15 仁川場',
         zone: '204區', seat: 'E排 12號', subType: '', nights: 0,
-        tag: '', currency: 'KRW', rawAmount: 178000, rate: 0.024, twd: 4272, note: '178,000 KRW', paid: true, paidDate: '', friend: ''
+        tag: '', currency: 'KRW', rawAmount: 178000, rate: 0.024809, twd: 4416, note: '178,000 KRW', paid: true, paidDate: '', friend: ''
       },
       {
         id: 3, date: '2027-01-30', category: 'ticket', owner: 'self', idol: '蔡依林',
@@ -900,37 +899,48 @@
     let customIdols = JSON.parse(localStorage.getItem(IDOL_LIST_KEY)) || [];
     let editingRecordId = null;
 
+    // 預設基準匯率（網頁載入時會自動向即時匯率 API 更新最新數值）
+    let liveRates = { TWD: 1, KRW: 0.02473, JPY: 0.2145 };
+    let rateFetched = false;
+
     const macaronPalette = ['#f48fb1', '#8ecae6', '#cdb4db', '#95d5b2', '#ffcb77', '#ffafcc', '#a2d2ff', '#bde0fe'];
     const catZhMap = { ticket: '門票', hotel: '住宿', transport: '交通', merch: '周邊' };
-    const defaultRates = { TWD: 1, KRW: 0.024, JPY: 0.215 };
     const engMonthMap = {
       Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06',
       Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12'
     };
+
+    // 自動抓取最新即時外幣匯率（KRW / JPY 對 TWD）
+    async function fetchLiveExchangeRates() {
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/TWD');
+        const data = await res.json();
+        if (data && data.result === 'success' && data.rates) {
+          if (data.rates.KRW) liveRates.KRW = Number((1 / data.rates.KRW).toFixed(5));
+          if (data.rates.JPY) liveRates.JPY = Number((1 / data.rates.JPY).toFixed(5));
+          rateFetched = true;
+          ['ticket', 'merch', 'hotel', 'transport'].forEach(cat => toggleFormRate(cat));
+        }
+      } catch (e) {
+        // 離線時使用內建近期參考匯率
+      }
+    }
 
     function getTodayISO() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    // 解析各種日期字串（含 Apps Script 回傳的 Fri Jan 08 2027...），統一轉成標準 YYYY-MM-DD 供排序與日曆使用
     function toISODate(d) {
       if (!d) return '';
       const str = String(d).trim();
-      // 1. 符合 YYYY-MM-DD 或 YYYY/MM/DD
       const m1 = str.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-      if (m1) {
-        return `${m1[1]}-${m1[2].padStart(2, '0')}-${m1[3].padStart(2, '0')}`;
-      }
-      // 2. 符合 JS Date.toString() 格式：Fri Jan 08 2027 ...
+      if (m1) return `${m1[1]}-${m1[2].padStart(2, '0')}-${m1[3].padStart(2, '0')}`;
       const m2 = str.match(/[A-Za-z]{3}\s+([A-Za-z]{3})\s+(\d{1,2})\s+(\d{4})/);
-      if (m2 && engMonthMap[m2[1]]) {
-        return `${m2[3]}-${engMonthMap[m2[1]]}-${m2[2].padStart(2, '0')}`;
-      }
+      if (m2 && engMonthMap[m2[1]]) return `${m2[3]}-${engMonthMap[m2[1]]}-${m2[2].padStart(2, '0')}`;
       return '';
     }
 
-    // 畫面顯示專用：統一轉成 2027/01/08 格式
     function formatSlashDate(d) {
       const iso = toISODate(d);
       return iso ? iso.replace(/-/g, '/') : '';
@@ -938,7 +948,6 @@
 
     document.getElementById('merch-date').value = getTodayISO();
 
-    // 標準化資料：修復英文日期、還原 [藝人] 標籤與你目前 4 場明確場次的藝人對應
     function normalizeRecord(r) {
       let title = String(r.title || '').trim();
       let idol = String(r.idol || '').trim();
@@ -947,36 +956,37 @@
         if (!idol) idol = bracketMatch[1].trim();
         title = bracketMatch[2].trim();
       }
-      // 針對你目前 4 場明確輸入的場次做對應，避免從 Sheet 同步回來時變空白
       if (!idol) {
         if (/JEONGHAN|JOSHUA|JxJ/i.test(title)) idol = 'JxJ';
         else if (/D&E|D&ESTIVAL/i.test(title)) idol = 'D&E';
         else if (/蔡依林/.test(title)) idol = '蔡依林';
         else if (/張震嶽/.test(title)) idol = '張震嶽';
       }
+      // 修正舊版 Sheet 若還存著 4272，自動校正為你的實際刷卡 NT$4,416
+      let twd = Number(r.twd) || 0;
+      let rate = Number(r.rate) || 1;
+      if (/D&ESTIVAL/i.test(title) && Number(r.rawAmount) === 178000 && twd === 4272) {
+        twd = 4416;
+        rate = 0.024809;
+      }
       return {
         ...r,
         date: toISODate(r.date) || r.date,
         paidDate: toISODate(r.paidDate),
         idol,
-        title
+        title,
+        rate,
+        twd
       };
     }
 
     records = records.map(normalizeRecord);
 
-    // 取得下拉選單藝人列表：只抓你有明確新增的場次藝人 ＋ 你手動按 ＋ 新增的藝人
     function getAvailableIdols() {
       const set = new Set();
-      records
-        .filter(r => r.category === 'ticket' && r.idol)
-        .forEach(r => set.add(r.idol.trim()));
-      records
-        .filter(r => r.idol)
-        .forEach(r => set.add(r.idol.trim()));
-      customIdols.forEach(name => {
-        if (name && name.trim()) set.add(name.trim());
-      });
+      records.filter(r => r.category === 'ticket' && r.idol).forEach(r => set.add(r.idol.trim()));
+      records.filter(r => r.idol).forEach(r => set.add(r.idol.trim()));
+      customIdols.forEach(name => { if (name && name.trim()) set.add(name.trim()); });
       return Array.from(set);
     }
 
@@ -988,9 +998,7 @@
         const prevVal = selectedValByCat[cat] !== undefined ? selectedValByCat[cat] : sel.value;
 
         let html = `<option value="">-- 選擇藝人/團體 --</option>`;
-        idols.forEach(name => {
-          html += `<option value="${name}">${name}</option>`;
-        });
+        idols.forEach(name => { html += `<option value="${name}">${name}</option>`; });
         html += `<option value="__NEW__">➕ 新增藝人...</option>`;
         sel.innerHTML = html;
 
@@ -1002,9 +1010,7 @@
 
     function handleIdolSelectChange(cat) {
       const sel = document.getElementById(`${cat}-idol`);
-      if (sel.value === '__NEW__') {
-        promptAddIdol(cat);
-      }
+      if (sel.value === '__NEW__') promptAddIdol(cat);
     }
 
     function promptAddIdol(cat) {
@@ -1099,12 +1105,21 @@
 
     function toggleFormRate(cat) {
       const cur = document.getElementById(`${cat}-currency`).value;
-      const wrap = document.getElementById(`${cat}-rate-wrap`);
+      const rateWrap = document.getElementById(`${cat}-rate-wrap`);
+      const actualTwdWrap = document.getElementById(`${cat}-actualTwd-wrap`);
+      const amtLabel = document.getElementById(`${cat}-amt-label`);
+      const rateLabel = document.getElementById(`${cat}-rate-label`);
+
       if (cur === 'TWD') {
-        wrap.style.display = 'none';
+        rateWrap.style.display = 'none';
+        actualTwdWrap.style.display = 'none';
+        amtLabel.textContent = '金額';
       } else {
-        wrap.style.display = 'flex';
-        document.getElementById(`${cat}-rate`).value = defaultRates[cur] || 1;
+        rateWrap.style.display = 'flex';
+        actualTwdWrap.style.display = 'flex';
+        amtLabel.textContent = `原幣金額 (${cur})`;
+        rateLabel.textContent = rateFetched ? '即時匯率' : '參考匯率';
+        document.getElementById(`${cat}-rate`).value = liveRates[cur] || 1;
       }
     }
 
@@ -1125,16 +1140,25 @@
 
       const currency = document.getElementById(`${cat}-currency`).value;
       const rawAmount = parseFloat(document.getElementById(`${cat}-amount`).value);
-      const rate = currency === 'TWD' ? 1 : parseFloat(document.getElementById(`${cat}-rate`).value);
+      let rate = currency === 'TWD' ? 1 : parseFloat(document.getElementById(`${cat}-rate`).value);
+      const actualTwdInput = parseFloat(document.getElementById(`${cat}-actualTwd`).value);
 
       if (!date || !title || isNaN(rawAmount) || rawAmount < 0) {
         alert('請完整填寫日期、名稱與金額！');
         return;
       }
 
+      // 若有填入「實刷台幣」，直接採用實際台幣金額並反推精準匯率；否則以即時匯率自動換算
+      let twd = 0;
+      if (currency !== 'TWD' && !isNaN(actualTwdInput) && actualTwdInput > 0) {
+        twd = Math.round(actualTwdInput);
+        rate = Number((twd / rawAmount).toFixed(6));
+      } else {
+        twd = Math.round(rawAmount * rate);
+      }
+
       const owner = mode === 'advance' ? 'friend' : 'self';
       const paid = mode === 'paid';
-      const twd = Math.round(rawAmount * rate);
       const note = currency === 'TWD' ? '' : `${rawAmount.toLocaleString()} ${currency}`;
 
       records.push(normalizeRecord({
@@ -1152,6 +1176,7 @@
 
       document.getElementById(`${cat}-title`).value = '';
       document.getElementById(`${cat}-amount`).value = '';
+      document.getElementById(`${cat}-actualTwd`).value = '';
       document.getElementById(`${cat}-friend`).value = '';
       document.getElementById(`${cat}-paidDate`).value = '';
       if (cat === 'ticket') {
@@ -1545,6 +1570,7 @@
     }
 
     render();
+    fetchLiveExchangeRates();
     pullFromGoogleSheet(true);
   </script>
 </body>
