@@ -6,23 +6,21 @@
   <title>2027 追星年度花費計算機 🧁</title>
   <style>
     :root {
-      /* 馬卡龍色系變數 */
       --bg: #fff9fb;
       --card: #ffffff;
-      --primary: #f48fb1;        /* 草莓馬卡龍粉 */
+      --primary: #f48fb1;
       --primary-hover: #ec6d98;
-      --text: #5a4a5e;           /* 柔霧可可紫灰文字 */
+      --text: #5a4a5e;
       --muted: #98869c;
       --border: #f3e4ec;
 
-      /* 四大分類馬卡龍色 */
-      --c-ticket: #8ecae6;       /* 晴空蘇打藍 */
+      --c-ticket: #8ecae6;
       --c-ticket-text: #1d5d7a;
-      --c-hotel: #cdb4db;        /* 薰衣草芋泥紫 */
+      --c-hotel: #cdb4db;
       --c-hotel-text: #563b69;
-      --c-transport: #95d5b2;    /* 薄荷奶綠 */
+      --c-transport: #95d5b2;
       --c-transport-text: #225e40;
-      --c-merch: #ffcb77;        /* 芒果布丁黃 */
+      --c-merch: #ffcb77;
       --c-merch-text: #7a5214;
     }
 
@@ -100,6 +98,7 @@
       font-size: 0.82rem;
       box-shadow: none;
       border-radius: 10px;
+      white-space: nowrap;
     }
     button.danger:hover { background: #ffc8d3; }
 
@@ -111,6 +110,7 @@
       font-weight: 600;
       cursor: pointer;
       box-shadow: none;
+      white-space: nowrap;
     }
     .status-paid {
       background: #dff7eb;
@@ -143,7 +143,6 @@
     .card .label { font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
     .card .value { font-size: 1.35rem; font-weight: 700; }
 
-    /* 馬卡龍漸層主卡片 */
     .card.total {
       background: linear-gradient(135deg, #cdb4db 0%, #ffc8dd 100%);
       border: none;
@@ -151,7 +150,6 @@
     }
     .card.total .label { color: #5f4566; font-weight: 600; }
 
-    /* 草莓牛奶待付款卡片 */
     .card.unpaid-card {
       background: #fff0f4;
       border-color: #ffc2d4;
@@ -189,12 +187,25 @@
     .field { display: flex; flex-direction: column; gap: 5px; }
     .field label { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
 
-    /* 消費明細列表 */
+    /* 消費明細列表（修正窄螢幕擠壓問題） */
     table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.92rem; }
     th, td { padding: 13px 10px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; background: #fdf8fb; }
+    th { color: var(--muted); font-weight: 600; background: #fdf8fb; white-space: nowrap; }
     th:first-child { border-top-left-radius: 10px; }
     th:last-child { border-top-right-radius: 10px; }
+
+    /* 強制日期、類別、狀態、金額欄位不折行擠壓 */
+    td:nth-child(1),
+    td:nth-child(2),
+    td:nth-child(4),
+    td:nth-child(5),
+    td:nth-child(6) {
+      white-space: nowrap;
+    }
+    /* 項目說明欄位保留最小寬度，避免在手機上被壓得太扁 */
+    td:nth-child(3) {
+      min-width: 220px;
+    }
 
     .badge {
       padding: 4px 10px;
@@ -202,6 +213,7 @@
       font-size: 0.8rem;
       font-weight: 600;
       display: inline-block;
+      white-space: nowrap;
     }
     .bg-ticket { background: var(--c-ticket); color: var(--c-ticket-text); }
     .bg-hotel { background: var(--c-hotel); color: var(--c-hotel-text); }
@@ -217,6 +229,7 @@
       padding: 2px 7px;
       border-radius: 8px;
       margin-left: 6px;
+      white-space: nowrap;
     }
     .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
     tr.row-unpaid { background: #fff7fa; }
