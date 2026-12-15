@@ -308,11 +308,22 @@
     .status-received { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
     .status-received:hover { background: #bae6fd; }
 
-    .paid-date-chip {
-      display: inline-block; font-size: 0.82rem; color: #266b49; background: #f0fdf4;
-      border: 1px solid #bbf7d0; padding: 3px 8px; border-radius: 8px; cursor: pointer; white-space: nowrap;
+    /* 直接可選日期的原生日期輸入框樣式 */
+    .inline-date-input {
+      padding: 4px 8px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+      border: 1px solid #bbf7d0;
+      background: #f0fdf4;
+      color: #266b49;
+      font-weight: 600;
+      cursor: pointer;
+      width: 132px;
     }
-    .paid-date-chip:hover { background: #dcfce7; }
+    .inline-date-input:hover {
+      background: #dcfce7;
+      border-color: #86efac;
+    }
 
     .form-grid {
       display: grid;
@@ -321,7 +332,12 @@
       align-items: end;
     }
     .field { display: flex; flex-direction: column; gap: 5px; }
-    .field label { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+    .field label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+
+    .friend-highlight input {
+      border-color: #f48fb1;
+      background: #fff8fb;
+    }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.91rem; }
@@ -344,6 +360,15 @@
     tr.row-forfriend { background: #f8fcff; }
     tr:hover { background: #fcf6fa; }
     .empty-tip { color: var(--muted); font-size: 0.9rem; padding: 16px 4px; text-align: center; }
+
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(90, 74, 94, 0.35);
+      align-items: center; justify-content: center; padding: 16px; z-index: 999;
+    }
+    .modal-box {
+      background: #fff; border-radius: 20px; padding: 20px; max-width: 420px; width: 100%;
+      border: 1.5px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    }
   </style>
 </head>
 <body>
@@ -410,7 +435,6 @@
         </div>
       </div>
 
-      <!-- 錢花在誰身上（已移除括號內文字） -->
       <div class="card">
         <div class="section-title">
           <span>💖 錢花在誰身上</span>
@@ -442,7 +466,8 @@
         <select id="status-ticket" onchange="render()">
           <option value="ALL">全部狀態</option>
           <option value="PAID">已付款</option>
-          <option value="UNPAID">代付款</option>
+          <option value="UNPAID">未付款 (別人代墊)</option>
+          <option value="RECEIVABLE">已代墊 (幫別人墊)</option>
         </select>
       </div>
 
@@ -478,19 +503,20 @@
             <input type="text" id="ticket-seat" placeholder="例如：26排 18號" />
           </div>
           <div class="field">
-            <label>付款狀態</label>
-            <select id="ticket-paid" onchange="toggleTicketPaid()">
-              <option value="true">已付款</option>
-              <option value="false">代付款</option>
+            <label>帳務歸屬</label>
+            <select id="ticket-mode" onchange="toggleThreeMode('ticket')">
+              <option value="paid">已付款</option>
+              <option value="unpaid">未付款 (別人幫我代墊)</option>
+              <option value="advance">已代墊 (我幫別人代墊)</option>
             </select>
           </div>
           <div class="field" id="ticket-paidDate-wrap">
             <label>付清日期</label>
             <input type="date" id="ticket-paidDate" />
           </div>
-          <div class="field" id="ticket-friend-wrap" style="display:none;">
-            <label>代墊朋友</label>
-            <input type="text" id="ticket-friend" placeholder="例如：晴 / 令" />
+          <div class="field friend-highlight" id="ticket-friend-wrap" style="display:none;">
+            <label id="ticket-friend-label">誰幫我代墊</label>
+            <input type="text" id="ticket-friend" placeholder="輸入名字（如：晴）" />
           </div>
           <div class="field">
             <label>幣別</label>
@@ -509,7 +535,7 @@
             <input type="number" id="ticket-rate" step="0.0001" value="0.024" />
           </div>
           <div class="field">
-            <button onclick="submitTicketForm()">加入場次</button>
+            <button onclick="submitThreeModeForm('ticket')">加入場次</button>
           </div>
         </div>
       </div>
@@ -523,20 +549,20 @@
       </div>
     </section>
 
-    <!-- 3. 周邊（精簡帳務歸屬：已付款 / 未付款 / 已代墊） -->
+    <!-- 3. 周邊 -->
     <section id="panel-merch" class="tab-panel">
       <div class="search-bar">
-        <input type="text" id="search-merch" placeholder="🔍 搜尋周邊、藝人或朋友名字..." oninput="render()" />
+        <input type="text" id="search-merch" placeholder="🔍 搜尋周邊、藝人或代墊對象..." oninput="render()" />
         <select id="status-merch" onchange="render()">
           <option value="ALL">全部狀態</option>
           <option value="PAID">已付款</option>
-          <option value="UNPAID">未付款</option>
-          <option value="RECEIVABLE">已代墊 (代收款)</option>
+          <option value="UNPAID">未付款 (別人幫我代墊)</option>
+          <option value="RECEIVABLE">已代墊 (我幫別人代墊)</option>
         </select>
       </div>
 
       <div class="card">
-        <div class="section-title"><span>➕ 新增周邊</span></div>
+        <div class="section-title"><span>➕ 新增周邊（自動同步至 Google Sheet）</span></div>
         <div class="form-grid">
           <div class="field">
             <label>日期</label>
@@ -562,9 +588,9 @@
             <label>付清日期</label>
             <input type="date" id="merch-paidDate" />
           </div>
-          <div class="field" id="merch-friend-wrap" style="display:none;">
-            <label id="merch-friend-label">對象</label>
-            <input type="text" id="merch-friend" placeholder="例如：晴" />
+          <div class="field friend-highlight" id="merch-friend-wrap" style="display:none;">
+            <label id="merch-friend-label">誰幫我代墊</label>
+            <input type="text" id="merch-friend" placeholder="輸入名字（如：晴）" />
           </div>
           <div class="field">
             <label>備註標籤</label>
@@ -605,20 +631,20 @@
       </div>
     </section>
 
-    <!-- 4. 住宿（與周邊相同簡潔三選一：已付款 / 未付款 / 已代墊） -->
+    <!-- 4. 住宿 -->
     <section id="panel-hotel" class="tab-panel">
       <div class="search-bar">
-        <input type="text" id="search-hotel" placeholder="🔍 搜尋飯店、城市、藝人或對象..." oninput="render()" />
+        <input type="text" id="search-hotel" placeholder="🔍 搜尋飯店、城市、藝人或代墊對象..." oninput="render()" />
         <select id="status-hotel" onchange="render()">
           <option value="ALL">全部狀態</option>
           <option value="PAID">已付款</option>
-          <option value="UNPAID">未付款</option>
-          <option value="RECEIVABLE">已代墊 (代收款)</option>
+          <option value="UNPAID">未付款 (別人幫我代墊)</option>
+          <option value="RECEIVABLE">已代墊 (我幫別人代墊)</option>
         </select>
       </div>
 
       <div class="card">
-        <div class="section-title"><span>➕ 新增住宿</span></div>
+        <div class="section-title"><span>➕ 新增住宿（自動同步至 Google Sheet）</span></div>
         <div class="form-grid">
           <div class="field">
             <label>入住日期</label>
@@ -648,9 +674,9 @@
             <label>付清日期</label>
             <input type="date" id="hotel-paidDate" />
           </div>
-          <div class="field" id="hotel-friend-wrap" style="display:none;">
-            <label id="hotel-friend-label">對象</label>
-            <input type="text" id="hotel-friend" placeholder="例如：晴" />
+          <div class="field friend-highlight" id="hotel-friend-wrap" style="display:none;">
+            <label id="hotel-friend-label">誰幫我代墊</label>
+            <input type="text" id="hotel-friend" placeholder="輸入名字（如：晴）" />
           </div>
           <div class="field">
             <label>幣別</label>
@@ -683,10 +709,10 @@
       </div>
     </section>
 
-    <!-- 5. 交通（與周邊、住宿相同簡潔三選一：已付款 / 未付款 / 已代墊） -->
+    <!-- 5. 交通 -->
     <section id="panel-transport" class="tab-panel">
       <div class="search-bar">
-        <input type="text" id="search-transport" placeholder="🔍 搜尋路線、交通工具、藝人或對象..." oninput="render()" />
+        <input type="text" id="search-transport" placeholder="🔍 搜尋路線、交通工具、藝人或代墊對象..." oninput="render()" />
         <select id="subtype-transport" onchange="render()">
           <option value="ALL">全部交通</option>
           <option value="機票">✈️ 機票</option>
@@ -697,13 +723,13 @@
         <select id="status-transport" onchange="render()">
           <option value="ALL">全部狀態</option>
           <option value="PAID">已付款</option>
-          <option value="UNPAID">未付款</option>
-          <option value="RECEIVABLE">已代墊 (代收款)</option>
+          <option value="UNPAID">未付款 (別人幫我代墊)</option>
+          <option value="RECEIVABLE">已代墊 (我幫別人代墊)</option>
         </select>
       </div>
 
       <div class="card">
-        <div class="section-title"><span>➕ 新增交通</span></div>
+        <div class="section-title"><span>➕ 新增交通（自動同步至 Google Sheet）</span></div>
         <div class="form-grid">
           <div class="field">
             <label>日期</label>
@@ -738,9 +764,9 @@
             <label>付清日期</label>
             <input type="date" id="transport-paidDate" />
           </div>
-          <div class="field" id="transport-friend-wrap" style="display:none;">
-            <label id="transport-friend-label">對象</label>
-            <input type="text" id="transport-friend" placeholder="例如：晴" />
+          <div class="field friend-highlight" id="transport-friend-wrap" style="display:none;">
+            <label id="transport-friend-label">誰幫我代墊</label>
+            <input type="text" id="transport-friend" placeholder="輸入名字（如：晴）" />
           </div>
           <div class="field">
             <label>幣別</label>
@@ -774,8 +800,35 @@
     </section>
   </div>
 
+  <!-- 切換代墊狀態彈窗 -->
+  <div class="modal-backdrop" id="statusModal">
+    <div class="modal-box">
+      <h3 style="margin-top:0; color:#6d4c6b;">🔄 修改付款 / 代墊狀態</h3>
+      <div class="field" style="margin-bottom:12px;">
+        <label>選擇狀態</label>
+        <select id="modal-mode" onchange="toggleModalFields()">
+          <option value="paid">已付款 / 已收款結清</option>
+          <option value="unpaid">未付款（別人幫我代墊）</option>
+          <option value="advance">已代墊（我幫別人代墊）</option>
+        </select>
+      </div>
+      <div class="field friend-highlight" id="modal-friend-wrap" style="margin-bottom:12px; display:none;">
+        <label id="modal-friend-label">誰幫我代墊</label>
+        <input type="text" id="modal-friend" placeholder="請輸入名字（如：晴 / 令）" />
+      </div>
+      <div class="field" id="modal-paidDate-wrap" style="margin-bottom:14px;">
+        <label>結清日期</label>
+        <input type="date" id="modal-paidDate" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="secondary" onclick="closeStatusModal()">取消</button>
+        <button onclick="confirmStatusModal()">確認儲存</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = 'kpop_fan_expenses_2027_autosync_v3';
+    const STORAGE_KEY = 'kpop_fan_expenses_2027_autosync_v5';
     const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbynohk-cLKMG430Ldfsp78TTUPaMadMf0oe04jsWIpERdgHQ8_qwVFRItT729zuGh-3Rg/exec';
 
     const defaultData = [
@@ -806,6 +859,7 @@
     ];
 
     let records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData;
+    let editingRecordId = null;
 
     const macaronPalette = ['#f48fb1', '#8ecae6', '#cdb4db', '#95d5b2', '#ffcb77', '#ffafcc', '#a2d2ff', '#bde0fe'];
     const catZhMap = { ticket: '門票', hotel: '住宿', transport: '交通', merch: '周邊' };
@@ -818,7 +872,6 @@
 
     document.getElementById('merch-date').value = getTodayStr();
 
-    // 自動從標題拆解 [藝人] 與推測藝人名稱（確保從 Sheet 載入時「錢花在誰身上」永遠有資料）
     function normalizeRecord(r) {
       let title = String(r.title || '').trim();
       let idol = String(r.idol || '').trim();
@@ -844,6 +897,7 @@
       badge.textContent = text;
     }
 
+    // 自動推送所有分類（場次、周邊、住宿、交通）最新明細至 Google Sheet
     async function pushToGoogleSheet() {
       setSyncStatus('syncing', '⏳ 正在同步至 Sheet...');
       try {
@@ -853,7 +907,7 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ records })
         });
-        setSyncStatus('', `☁️ 已自動同步 (${new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })})`);
+        setSyncStatus('', `☁️ 已自動同步 (${new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', second: '2-digit' })})`);
       } catch (err) {
         setSyncStatus('err', '⚠️ 同步失敗');
       }
@@ -890,18 +944,12 @@
       render();
     }
 
-    function toggleTicketPaid() {
-      const isPaid = document.getElementById('ticket-paid').value === 'true';
-      document.getElementById('ticket-paidDate-wrap').style.display = isPaid ? 'flex' : 'none';
-      document.getElementById('ticket-friend-wrap').style.display = isPaid ? 'none' : 'flex';
-    }
-
-    // 周邊、住宿、交通共用：三選一（已付款 / 未付款 / 已代墊）
     function toggleThreeMode(cat) {
       const mode = document.getElementById(`${cat}-mode`).value;
       const paidDateWrap = document.getElementById(`${cat}-paidDate-wrap`);
       const friendWrap = document.getElementById(`${cat}-friend-wrap`);
       const friendLabel = document.getElementById(`${cat}-friend-label`);
+      const friendInput = document.getElementById(`${cat}-friend`);
 
       if (mode === 'paid') {
         paidDateWrap.style.display = 'flex';
@@ -909,12 +957,13 @@
       } else if (mode === 'unpaid') {
         paidDateWrap.style.display = 'none';
         friendWrap.style.display = 'flex';
-        friendLabel.textContent = '代墊人/方式';
+        friendLabel.textContent = '誰幫我代墊';
+        friendInput.placeholder = '輸入代墊人（如：晴 / 令）';
       } else {
-        // advance: 已代墊（幫朋友墊錢）
         paidDateWrap.style.display = 'none';
         friendWrap.style.display = 'flex';
         friendLabel.textContent = '幫誰代墊';
+        friendInput.placeholder = '輸入朋友名字（如：晴）';
       }
     }
 
@@ -929,43 +978,7 @@
       }
     }
 
-    function submitTicketForm() {
-      const date = document.getElementById('ticket-date').value;
-      const idol = document.getElementById('ticket-idol').value.trim();
-      const title = document.getElementById('ticket-title').value.trim();
-      const zone = document.getElementById('ticket-zone').value.trim();
-      const seat = document.getElementById('ticket-seat').value.trim();
-      const paid = document.getElementById('ticket-paid').value === 'true';
-      const paidDate = paid ? document.getElementById('ticket-paidDate').value : '';
-      const friend = paid ? '' : document.getElementById('ticket-friend').value.trim();
-      const currency = document.getElementById('ticket-currency').value;
-      const rawAmount = parseFloat(document.getElementById('ticket-amount').value);
-      const rate = currency === 'TWD' ? 1 : parseFloat(document.getElementById('ticket-rate').value);
-
-      if (!date || !title || isNaN(rawAmount) || rawAmount < 0) {
-        alert('請完整填寫日期、演唱會名稱與金額！');
-        return;
-      }
-
-      const twd = Math.round(rawAmount * rate);
-      const note = currency === 'TWD' ? '' : `${rawAmount.toLocaleString()} ${currency}`;
-
-      records.push(normalizeRecord({
-        id: Date.now(), date, category: 'ticket', owner: 'self', idol, title, zone, seat,
-        subType: '', nights: 0, tag: '', currency, rawAmount, rate, twd, note, paid, paidDate, friend
-      }));
-      records.sort((a, b) => a.date.localeCompare(b.date));
-      save();
-
-      document.getElementById('ticket-title').value = '';
-      document.getElementById('ticket-zone').value = '';
-      document.getElementById('ticket-seat').value = '';
-      document.getElementById('ticket-amount').value = '';
-      document.getElementById('ticket-friend').value = '';
-      document.getElementById('ticket-paidDate').value = '';
-      render();
-    }
-
+    // 新增任何分類（場次、周邊、住宿、交通）皆會立即呼叫 save() 同步到 Google Sheet
     function submitThreeModeForm(cat) {
       const date = document.getElementById(`${cat}-date`).value;
       const idol = document.getElementById(`${cat}-idol`).value.trim();
@@ -973,9 +986,13 @@
       const mode = document.getElementById(`${cat}-mode`).value;
       const friend = document.getElementById(`${cat}-friend`).value.trim();
       const paidDate = mode === 'paid' ? document.getElementById(`${cat}-paidDate`).value : '';
+
+      const zone = cat === 'ticket' ? document.getElementById('ticket-zone').value.trim() : '';
+      const seat = cat === 'ticket' ? document.getElementById('ticket-seat').value.trim() : '';
       const nights = cat === 'hotel' ? (parseInt(document.getElementById('hotel-nights').value, 10) || 1) : 0;
       const subType = cat === 'transport' ? document.getElementById('transport-subType').value : '';
       const tag = cat === 'merch' ? document.getElementById('merch-tag').value : '';
+
       const currency = document.getElementById(`${cat}-currency`).value;
       const rawAmount = parseFloat(document.getElementById(`${cat}-amount`).value);
       const rate = currency === 'TWD' ? 1 : parseFloat(document.getElementById(`${cat}-rate`).value);
@@ -991,16 +1008,27 @@
       const note = currency === 'TWD' ? '' : `${rawAmount.toLocaleString()} ${currency}`;
 
       records.push(normalizeRecord({
-        id: Date.now(), date, category: cat, owner, idol, title, zone: '', seat: '',
+        id: Date.now(), date, category: cat, owner, idol, title, zone, seat,
         subType, nights, tag, currency, rawAmount, rate, twd, note, paid, paidDate, friend
       }));
       records.sort((a, b) => a.date.localeCompare(b.date));
+
+      // 若上方年份篩選器原本只選單一年份，自動切換為包含全部年份的檢視以免新增項目被隱藏
+      const yearFilter = document.getElementById('yearFilter').value;
+      if (yearFilter !== 'ALL' && yearFilter !== 'ACTIVE' && !date.startsWith(yearFilter)) {
+        document.getElementById('yearFilter').value = 'ACTIVE';
+      }
+
       save();
 
       document.getElementById(`${cat}-title`).value = '';
       document.getElementById(`${cat}-amount`).value = '';
       document.getElementById(`${cat}-friend`).value = '';
       document.getElementById(`${cat}-paidDate`).value = '';
+      if (cat === 'ticket') {
+        document.getElementById('ticket-zone').value = '';
+        document.getElementById('ticket-seat').value = '';
+      }
       render();
     }
 
@@ -1017,35 +1045,84 @@
       render();
     }
 
-    function editPaidDate(id) {
+    // 直接透過行內日期選擇器更新結清日期並同步到 Sheet
+    function updatePaidDateDirect(id, newDate) {
       const target = records.find(r => r.id === id);
       if (!target) return;
-      const input = prompt('修改「結清日期」（YYYY-MM-DD）：', target.paidDate || getTodayStr());
-      if (input === null) return;
-      target.paidDate = input.trim();
+      target.paidDate = newDate;
       save();
       render();
     }
 
-    function togglePaidStatus(id) {
+    function openStatusModal(id) {
       const target = records.find(r => r.id === id);
       if (!target) return;
-      const isForFriend = target.owner === 'friend';
+      editingRecordId = id;
 
+      const modeSelect = document.getElementById('modal-mode');
       if (target.paid) {
-        const who = prompt(isForFriend ? '改為已代墊（待收款），請確認對象：' : '改為未付款，請輸入代墊人：', target.friend || '');
-        if (who === null) return;
+        modeSelect.value = 'paid';
+      } else if (target.owner === 'friend') {
+        modeSelect.value = 'advance';
+      } else {
+        modeSelect.value = 'unpaid';
+      }
+
+      document.getElementById('modal-friend').value = target.friend || '';
+      document.getElementById('modal-paidDate').value = target.paidDate || getTodayStr();
+      toggleModalFields();
+      document.getElementById('statusModal').style.display = 'flex';
+    }
+
+    function toggleModalFields() {
+      const mode = document.getElementById('modal-mode').value;
+      const friendWrap = document.getElementById('modal-friend-wrap');
+      const friendLabel = document.getElementById('modal-friend-label');
+      const paidDateWrap = document.getElementById('modal-paidDate-wrap');
+
+      if (mode === 'paid') {
+        friendWrap.style.display = 'none';
+        paidDateWrap.style.display = 'flex';
+      } else if (mode === 'unpaid') {
+        friendWrap.style.display = 'flex';
+        friendLabel.textContent = '誰幫我代墊';
+        paidDateWrap.style.display = 'none';
+      } else {
+        friendWrap.style.display = 'flex';
+        friendLabel.textContent = '幫誰代墊';
+        paidDateWrap.style.display = 'none';
+      }
+    }
+
+    function closeStatusModal() {
+      document.getElementById('statusModal').style.display = 'none';
+      editingRecordId = null;
+    }
+
+    function confirmStatusModal() {
+      const target = records.find(r => r.id === editingRecordId);
+      if (!target) return;
+      const mode = document.getElementById('modal-mode').value;
+      const friendVal = document.getElementById('modal-friend').value.trim();
+      const dateVal = document.getElementById('modal-paidDate').value.trim();
+
+      if (mode === 'paid') {
+        target.paid = true;
+        target.paidDate = dateVal;
+      } else if (mode === 'unpaid') {
+        target.owner = 'self';
         target.paid = false;
-        target.friend = who.trim();
+        target.friend = friendVal;
         target.paidDate = '';
       } else {
-        const pDate = prompt(`標記為【${isForFriend ? '已收款' : '已付款'}】，請確認日期：`, getTodayStr());
-        if (pDate === null) return;
-        target.paid = true;
-        target.paidDate = pDate.trim();
+        target.owner = 'friend';
+        target.paid = false;
+        target.friend = friendVal;
+        target.paidDate = '';
       }
       save();
       render();
+      closeStatusModal();
     }
 
     function deleteRecord(id) {
@@ -1173,7 +1250,7 @@
               <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; color:var(--muted);">
                 <span>💺 ${seatInfo}</span>
                 <span style="color:${isPaid ? '#266b49' : '#c44569'}; font-weight:600;">
-                  ${isPaid ? '✓ 已付款' : `⏳ ${c.friend ? `${c.friend}代墊` : '代付款'}`}
+                  ${isPaid ? '✓ 已付款' : `⏳ ${c.friend ? `${c.friend}代墊` : '未付款'}`}
                 </span>
               </div>
             </div>
@@ -1217,7 +1294,7 @@
             const seatText = c.seat ? `💺 ${c.seat}` : '💺 座位待補';
             const statusFooter = isPaid
               ? `✓ 已付款${c.paidDate ? ` (${c.paidDate})` : ''}`
-              : `⏳ 代付款 (${c.friend ? `${c.friend}代墊` : '代墊'})`;
+              : `⏳ 未付款 (${c.friend ? `${c.friend}代墊` : '代墊'})`;
             return `
               <div class="ticket-stub ${isPaid ? '' : 'unpaid-stub'}">
                 <div>
@@ -1263,10 +1340,14 @@
         let statusLabel = '';
         if (isForFriend) {
           statusBtnClass = isPaid ? 'status-received' : 'status-receivable';
-          statusLabel = isPaid ? `✓ 已收款${r.friend ? ` (${r.friend})` : ''}` : `💰 已代墊${r.friend ? ` (${r.friend})` : ''}`;
+          statusLabel = isPaid
+            ? `✓ 已收款${r.friend ? ` (${r.friend})` : ''}`
+            : `💰 已代墊${r.friend ? ` (幫${r.friend}墊)` : ''}`;
         } else {
           statusBtnClass = isPaid ? 'status-paid' : 'status-unpaid';
-          statusLabel = isPaid ? '✓ 已付款' : `⏳ 未付款${r.friend ? ` (${r.friend})` : ''}`;
+          statusLabel = isPaid
+            ? '✓ 已付款'
+            : `⏳ 未付款${r.friend ? ` (${r.friend}幫墊)` : ''}`;
         }
 
         const idolBadge = r.idol ? `<span class="tag-chip tag-idol">${r.idol}</span>` : '';
@@ -1278,8 +1359,9 @@
           ? `<small style="color:#7e57c2; font-weight:600;"> (${r.nights}晚・均 NT$${Math.round(r.twd / r.nights).toLocaleString()}/晚)</small>`
           : '';
 
+        // 結清日期：直接放原生日期選擇器，點一下就能直接從日曆選日期
         const paidDateCell = isPaid
-          ? `<span class="paid-date-chip" onclick="editPaidDate(${r.id})">${r.paidDate ? `🗓️ ${r.paidDate}` : '＋ 補填日期'}</span>`
+          ? `<input type="date" class="inline-date-input" value="${r.paidDate || ''}" onchange="updatePaidDateDirect(${r.id}, this.value)" title="直接點選日曆設定結清日期" />`
           : `<span style="color:#ccc;">—</span>`;
 
         const rowClass = isForFriend ? 'row-forfriend' : (isPaid ? '' : 'row-unpaid');
@@ -1289,7 +1371,7 @@
             <td>${r.date}</td>
             <td>${r.title}${seatInline}${hotelNightInfo}${subTypeTag}${idolBadge}${ownerTag}${tagHtml} ${r.note ? `<small style="color:#98869c">(${r.note})</small>` : ''}</td>
             <td>
-              <button class="status-btn ${statusBtnClass}" onclick="togglePaidStatus(${r.id})">${statusLabel}</button>
+              <button class="status-btn ${statusBtnClass}" onclick="openStatusModal(${r.id})" title="點擊修改付款或代墊狀態">${statusLabel}</button>
             </td>
             <td>${paidDateCell}</td>
             <td class="num">NT$${r.twd.toLocaleString()}</td>
