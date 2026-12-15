@@ -884,7 +884,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'kpop_fan_expenses_2027_autosync_v11';
+    const STORAGE_KEY = 'kpop_fan_expenses_2027_autosync_v12';
     const IDOL_LIST_KEY = 'kpop_fan_custom_idols_v2';
     const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbynohk-cLKMG430Ldfsp78TTUPaMadMf0oe04jsWIpERdgHQ8_qwVFRItT729zuGh-3Rg/exec';
 
@@ -923,7 +923,6 @@
     let customIdols = JSON.parse(localStorage.getItem(IDOL_LIST_KEY)) || [];
     let editingRecordId = null;
 
-    // 支援 TWD、KRW、JPY、USD 即時匯率
     let liveRates = { TWD: 1, KRW: 0.02473, JPY: 0.2145, USD: 32.5 };
     let rateFetched = false;
 
@@ -1511,8 +1510,9 @@
         }
       }
 
+      // 修正：selfSum 統計自己的花費，friendSum 統計幫朋友已代墊（owner === 'friend'）的總額
       const selfSum = filtered.filter(r => r.owner !== 'friend').reduce((acc, r) => acc + r.twd, 0);
-      const friendSum = filtered.filter(r => r.owner !== 'friend').reduce((acc, r) => acc + r.twd, 0);
+      const friendSum = filtered.filter(r => r.owner === 'friend').reduce((acc, r) => acc + r.twd, 0);
 
       let subText = `共 ${filtered.length} 筆｜小計 NT$${selfSum.toLocaleString()}`;
       if (friendSum > 0) subText += `（另有已代墊 NT$${friendSum.toLocaleString()}）`;
